@@ -4,7 +4,7 @@ Think things through as a tree of questions, by tapping, on your phone or comput
 
 Write a claim, a decision or a thesis. Each arrow carries a question, so every new block answers the question above it. Answer one, press Enter, and the next question is already there.
 
-![A debate argument worked through in Logic Tree](docs/images/tree.png)
+![A claim worked through question by question in Logic Tree](docs/images/tree.png)
 
 ## What you can do
 
@@ -20,12 +20,10 @@ They come up in this order along a branch, and a question you have already answe
 ### Add your own questions
 Tap the list-and-plus button at the bottom and write your own. Your questions belong to that tree only: they are saved inside its file and never show up in other trees. A new tree starts with the five quick questions and a clean list.
 
-### Prepare a debate
+### See both sides and speak
 - Mark blocks as the other side's (blue) and tap **Reply** to answer them.
 - **Speech plan** turns the tree into a note: each claim with its questions and answers as a list.
-- **Debate practice** gives you a random motion, 15 minutes of guided prep and a 7-minute speech with time marks. Each session is saved as a note.
-
-![Debate practice](docs/images/practice.png)
+- **Speaking practice** (the timer icon) gives you a random topic, 15 minutes of guided prep and a 7-minute speech with time marks. Each session is saved as a note.
 
 ### Everyday tree editing
 - Tap a block to get pluses below it and beside it. Tap the selected block again to edit its text.
@@ -66,8 +64,8 @@ node --test tests/logic.test.js
 
 ## По-русски
 
-**Logic Tree** — деревья вопросов для дебатов, решений и учёбы на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
-- Пять быстрых вопросов подставляются по очереди: почему это правда, почему это важно, к чему приведёт, почему нельзя решить иначе, почему это важнее аргументов соперников.
+**Logic Tree** — деревья вопросов для решений, учёбы и выступлений на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
+- Пять быстрых вопросов подставляются по очереди: почему это правда, почему это важно, к чему приведёт, почему нельзя решить иначе, почему это важнее доводов другой стороны.
 - Свои вопросы добавляются к конкретному дереву и в другие деревья не попадают.
-- Есть план речи заметкой и тренажёр дебатов с резолюциями.
+- Есть план речи заметкой и тренировка выступлений со случайной темой и таймером.
 - Язык интерфейса меняется в *Настройки → Logic Tree → Язык*. Русский включается сам, если Obsidian на русском.
