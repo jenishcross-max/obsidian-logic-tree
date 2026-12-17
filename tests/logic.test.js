@@ -730,7 +730,7 @@ test('английский тренажёр: свои резолюции, пап
   inLang('en', () => {
     assert.ok(P.TRAIN_MOTIONS.length >= 30);
     P.TRAIN_MOTIONS.forEach(m => assert.match(m, /^This House\b/, m));
-    assert.strictEqual(P.trainingPath(new Date(2026, 10, 2, 9, 5), () => false), 'Debate practice/Practice 2026-11-02 09-05.md');
+    assert.strictEqual(P.trainingPath(new Date(2026, 10, 2, 9, 5), () => false), 'Speaking practice/Practice 2026-11-02 09-05.md');
     const t = { ...trainDoc(), motion: 'This House would ban cars from city centres', f: { 'a1.thesis': 'Poorer districts lose out' } };
     const md = P.trainingNote(t);
     assert.deepStrictEqual(cyrillicIn(md), []);
@@ -750,4 +750,58 @@ test('«Да» и «Нет» на стрелках узнаются на обо�
   assert.ok(P.sameQ('Yes', 'Да'));
   assert.ok(P.sameQ('No', 'Нет'));
   assert.strictEqual(P.canonQ('Yes'), 'Да');
+});
+
+// Несколько деревьев в одном файле
+
+const tree = text => JSON.stringify({ version: 2, nextId: 2, nodes: [{ id: 'n1', text, q: '' }], edges: [], questions: ['Кто платит?'] });
+
+test('файл с одним деревом записывается как раньше', () => {
+  P.setLanguage('ru');
+  const boards = P.parseFile(tree('Тезис'));
+  assert.deepStrictEqual(JSON.parse(P.fileText(boards)), JSON.parse(tree('Тезис')));
+  assert.deepStrictEqual(P.parseFile('').map(b => [b.name, b.doc.nodes]), [['', []]]);
+});
+
+test('второе дерево: «За» и «Против», дальше по номеру', () => {
+  const boards = P.parseFile(tree('Тезис'));
+  P.addBoard(boards);
+  P.addBoard(boards);
+  assert.deepStrictEqual(boards.map(b => b.name), ['За', 'Против', 'Дерево 3']);
+  boards.splice(0, 1);
+  P.addBoard(boards);
+  assert.deepStrictEqual(boards.map(b => b.name), ['Против', 'Дерево 3', 'За']);
+});
+
+test('деревья файла переживают запись, блоки не смешиваются, свои вопросы общие', () => {
+  const boards = P.parseFile(tree('Правительство'));
+  P.addBoard(boards);
+  P.addBlock(boards[1].doc, { parents: [], text: 'Оппозиция', q: '' });
+  P.addQuestion(boards[1].doc, 'Кто против?');
+  const again = P.parseFile(P.fileText(boards));
+  assert.deepStrictEqual(again.map(b => [b.name, b.doc.nodes.map(n => n.text)]), [['За', ['Правительство']], ['Против', ['Оппозиция']]]);
+  assert.deepStrictEqual(again[0].doc.questions, ['Кто платит?', 'Кто против?']);
+  assert.strictEqual(again[0].doc.questions, again[1].doc.questions);
+});
+
+test('прежние версии не читают файл с несколькими деревьями, поэтому не затирают его', () => {
+  const boards = P.parseFile(tree('Тезис'));
+  P.addBoard(boards);
+  assert.throws(() => P.parseDoc(P.fileText(boards)));
+});
+
+test('испорченное дерево в файле не теряется молча', () => {
+  assert.throws(() => P.parseFile('{"version":3,"boards":[]}'));
+  assert.throws(() => P.parseFile('{"version":3,"boards":[{"name":"a","nodes":[],"edges":[]},null]}'));
+  assert.throws(() => P.parseFile('{"version":3,"boards":[{"name":"a","nodes":[],"edges":[]},{"name":"b"}]}'));
+});
+
+test('имена деревьев не повторяются и годятся для файлов', () => {
+  const boards = [{ name: 'ОП' }, { name: 'ОО' }];
+  assert.strictEqual(P.boardName(boards, ' оп ', boards[1]), 'оп 2');
+  assert.strictEqual(P.boardName(boards, 'ОО', boards[1]), 'ОО');
+  assert.strictEqual(P.boardName(boards, '   ', boards[1]), '');
+  assert.strictEqual(P.pdfPathFor('a/Тема.tree', 'За/против?'), 'a/Тема — За против.pdf');
+  assert.strictEqual(P.planPathFor('a/Тема.tree', 'ОП'), 'a/Тема — ОП — план речи.md');
+  assert.strictEqual(P.pdfPathFor('a/Тема.tree', ''), 'a/Тема.pdf');
 });

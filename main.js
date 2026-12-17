@@ -104,9 +104,9 @@ const EN = {
   "Ответ соперникам": "Rebuttal",
 
   // Тренажёр
-  "Тренировки": "Debate practice",
+  "Тренировки": "Speaking practice",
   "Тренировка {stamp}": "Practice {stamp}",
-  "О чём спор": "The debate",
+  "О чём спор": "The topic",
   "Пора выписывать идеи": "Time to list ideas",
   "Все идеи": "All ideas",
   "Пора писать лист речи": "Time to write the speech sheet",
@@ -256,12 +256,22 @@ const EN = {
 
   // Команды и настройки
   "Новое дерево": "New tree",
-  "Тренировка дебатов": "Debate practice",
+  "Тренировка речи": "Speaking practice",
   "Язык": "Language",
   "Язык интерфейса плагина. Действует на вкладки, открытые после смены.": "The plugin's interface language. Applies to tabs opened after the change.",
   "Как в Obsidian": "Same as Obsidian",
   // Свои вопросы дерева
   "Вопросы этого дерева": "This tree's questions",
+  // Несколько деревьев в файле
+  "За": "For",
+  "Против": "Against",
+  "Добавить дерево": "Add a tree",
+  "Добавить второе дерево": "Add a second tree",
+  "Переименовать": "Rename",
+  "Удалить это дерево": "Delete this tree",
+  "Имя дерева": "Tree name",
+  "Дерево «{name}» удалено. Кнопка «Назад» вернёт его.": "Tree “{name}” deleted. “Undo” brings it back.",
+  "В одном файле может быть несколько деревьев, например «За» и «Против». Второе добавляет кнопка внизу, дальше деревья переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.": "One file can hold several trees, for example For and Against. The button at the bottom adds the second one; after that, switch between trees with the tabs at the top. Tap the open tab to rename or delete it.",
   "Убрать вопрос «{q}»": "Remove the question “{q}”",
   "Свой вопрос для этого дерева": "Your own question for this tree",
   "Добавить вопрос": "Add question",
@@ -491,9 +501,38 @@ function parseQuestions(raw, doc) {
   return [...new Set(own.filter(q => typeof q === 'string').map(q => q.trim()))].filter(q => q && !isQuick(q));
 }
 
+// ---------- Несколько деревьев в одном файле ----------
+
+const BOARD_NAME_MAX = 40;
+
+// Путь без расширения. У файла с несколькими деревьями к нему добавляется имя дерева.
+function boardPath(path, board) {
+  const base = path.replace(/\.[^./]+$/, '');
+  return board ? `${base} — ${board.replace(/[\\/:*?"<>|#^[\]]+/g, ' ').trim() || '_'}` : base;
+}
+
+// Два дерева с одним именем спорили бы за один файл плана речи, поэтому повтор получает номер.
+function boardName(boards, wanted, self) {
+  const base = wanted.replace(/\s+/g, ' ').trim().slice(0, BOARD_NAME_MAX).trim();
+  const taken = name => boards.some(b => b !== self && b.name.toLowerCase() === name.toLowerCase());
+  let name = base;
+  for (let n = 2; name && taken(name); n++) name = `${base} ${n}`;
+  return name;
+}
+
+// Первая пара называется «За» и «Против», дальше по номеру. Свои вопросы у деревьев файла общие.
+function addBoard(boards) {
+  const pair = [tr('За'), tr('Против')];
+  if (boards.length === 1 && !boards[0].name) [boards[0].name] = pair;
+  const free = pair.find(name => boardName(boards, name) === name);
+  const doc = emptyDoc();
+  doc.questions = boards[0].doc.questions;
+  boards.push({ name: free || boardName(boards, tr('Дерево {n}', { n: boards.length + 1 })), doc });
+}
+
 // ---------- План речи ----------
 
-const planPathFor = path => `${path.replace(/\.[^./]+$/, '')} — ${tr('план речи')}.md`;
+const planPathFor = (path, board) => `${boardPath(path, board)} — ${tr('план речи')}.md`;
 
 // Всё дерево списком: тезис заголовком, под ним вопросы и ответы.
 // Цепочка без развилок идёт ровным списком, отступ появляется только под развилкой.
@@ -784,9 +823,9 @@ function trainingPath(date, exists) {
   return path;
 }
 
-function parseDoc(text) {
-  if (!text.trim()) return emptyDoc();
-  const raw = JSON.parse(text);
+const parseDoc = text => (text.trim() ? readDoc(JSON.parse(text)) : emptyDoc());
+
+function readDoc(raw) {
   if (!raw || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) throw new Error('not a tree');
   const doc = emptyDoc();
   const ids = new Set();
@@ -809,6 +848,32 @@ function parseDoc(text) {
   // Данные «Разбора» из версий 2 и 3 больше не нужны, но из файла не пропадают.
   if (raw.analysis) doc.analysis = raw.analysis;
   return doc;
+}
+
+// Файл с одним деревом остаётся прежним. У файла с несколькими нет общего списка блоков:
+// версии до 4.1 считают его нечитаемым и не перезаписывают, поэтому второе дерево не пропадёт.
+function parseFile(text) {
+  const raw = text.trim() ? JSON.parse(text) : null;
+  if (!raw || !Array.isArray(raw.boards)) return [{ name: '', doc: parseDoc(text) }];
+  if (!raw.boards.length) throw new Error('not a tree');
+  const boards = [];
+  raw.boards.forEach((b, i) => {
+    const doc = readDoc(b && { ...b, questions: raw.questions });
+    if (i) doc.questions = boards[0].doc.questions;
+    const name = typeof b.name === 'string' ? b.name : '';
+    boards.push({ name: boardName(boards, name) || boardName(boards, tr('Дерево {n}', { n: i + 1 })), doc });
+  });
+  if (boards.length === 1) boards[0].name = '';
+  return boards;
+}
+
+function fileText(boards) {
+  if (boards.length === 1) return JSON.stringify(boards[0].doc, null, 1);
+  return JSON.stringify({
+    version: 3,
+    questions: boards[0].doc.questions,
+    boards: boards.map(({ name, doc }) => ({ name, nextId: doc.nextId, nodes: doc.nodes, edges: doc.edges, ...(doc.analysis ? { analysis: doc.analysis } : {}) })),
+  }, null, 1);
 }
 
 // Раскладка: слои сверху вниз, длинные стрелки идут через невидимые узлы,
@@ -1055,7 +1120,7 @@ function wrapText(text, maxWidth, measure) {
 // Чёткость до трёх точек на пиксель, но картинка должна уместиться в память телефона.
 const exportScale = (w, h, maxPixels) => Math.min(3, Math.sqrt(maxPixels / (w * h)), 8000 / Math.max(w, h));
 
-const pdfPathFor = path => `${path.replace(/\.[^./]+$/, '')}.pdf`;
+const pdfPathFor = (path, board) => `${boardPath(path, board)}.pdf`;
 
 // Одна страница по размеру схемы, на ней одна картинка JPEG.
 function buildPdf({ jpeg, imgW, imgH, pageW, pageH, title }) {
@@ -1132,6 +1197,7 @@ const HELP_LINES_RU = [
   'Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.',
   'Быстрых вопросов пять, и они подставляются по очереди: ответь на один и переходи к следующему. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.',
   'Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.',
+  'В одном файле может быть несколько деревьев, например «За» и «Против». Второе добавляет кнопка внизу, дальше деревья переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.',
   'План речи в меню с тремя точками собирает дерево в заметку списком: вопрос и ответ. По ней удобно говорить с телефона.',
   'Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».',
   'Повторное нажатие на выбранный блок открывает правку текста.',
@@ -1168,7 +1234,9 @@ class LogicTreeView extends TextFileView {
   constructor(leaf, plugin) {
     super(leaf);
     this.plugin = plugin;
-    this.doc = emptyDoc();
+    this.boards = [{ name: '', doc: emptyDoc() }];
+    this.board = 0;
+    this.renaming = null;
     this.broken = null;
     this.sel = null;
     this.edit = null;
@@ -1205,35 +1273,55 @@ class LogicTreeView extends TextFileView {
   getViewType() { return VIEW_TYPE; }
   getDisplayText() { return this.file ? this.file.basename : 'Logic Tree'; }
   getIcon() { return 'network'; }
-  getViewData() { return this.broken !== null ? this.broken : JSON.stringify(this.doc, null, 1); }
+
+  // Имя для заметки и PDF: у файла с несколькими деревьями к нему добавлено имя вкладки.
+  treeTitle() {
+    const { name } = this.boards[this.board];
+    return name ? `${this.file.basename} — ${name}` : this.file.basename;
+  }
+
+  getViewData() { return this.broken !== null ? this.broken : fileText(this.boards); }
+
+  // Дерево, которое сейчас на экране.
+  get doc() { return this.boards[this.board].doc; }
 
   clear() {
-    this.doc = emptyDoc();
+    this.boards = [{ name: '', doc: emptyDoc() }];
+    this.board = 0;
     this.broken = null;
     this.sel = null;
     this.history = [];
   }
 
+  // Номера блоков у разных деревьев совпадают, поэтому со сменой дерева экран собирается заново.
+  resetCanvas() {
+    this.sel = null;
+    this.mode = null;
+    this.panelOpen = false;
+    this.marked.clear();
+    this.closeEditor();
+    this.geom = null;
+    this.boxes.forEach(b => b.remove());
+    this.boxes.clear();
+  }
+
   setViewData(data, clear) {
     this.broken = null;
     try {
-      this.doc = parseDoc(data);
+      this.boards = parseFile(data);
     } catch {
       this.broken = data;
-      this.doc = emptyDoc();
+      this.boards = [{ name: '', doc: emptyDoc() }];
     }
-    if (clear) {
-      this.sel = null;
-      this.history = [];
-      this.mode = null;
-      this.panelOpen = false;
-      this.marked.clear();
-      this.closeEditor();
-      this.geom = null;
+    const wanted = clear ? this.plugin.lastBoard.get(this.file && this.file.path) || 0 : this.board;
+    const board = Math.min(wanted, this.boards.length - 1);
+    if (clear || board !== this.board) {
+      this.resetCanvas();
+      this.board = board;
+      this.renaming = null;
       this.pendingFit = true;
-      this.boxes.forEach(b => b.remove());
-      this.boxes.clear();
     }
+    if (clear) this.history = [];
     if (this.sel && !this.node(this.sel)) this.sel = null;
     if (this.edit && this.edit.kind === 'node' && !this.node(this.edit.id)) this.closeEditor();
     this.render();
@@ -1251,6 +1339,7 @@ class LogicTreeView extends TextFileView {
   }
 
   async onUnloadFile(file) {
+    this.endRename(true);
     if (this.edit) this.finishEdit();
     window.clearTimeout(this.saveTimer);
     return super.onUnloadFile(file);
@@ -1303,6 +1392,11 @@ class LogicTreeView extends TextFileView {
       fold: this.buildHandle('fold', tr('Свернуть или развернуть ветку'), 'chevron-up', () => this.toggleFold(this.sel)),
     };
     this.ghost = el(this.viewport, 'div', 'lt-ghost');
+    this.tabs = el(this.viewport, 'div', 'lt-tabs');
+    this.tabs.hide();
+    this.tabs.addEventListener('pointerdown', e => e.stopPropagation());
+    // Нажатие по схеме не забирает фокус у полей, поэтому имя дерева сохраняется здесь.
+    this.viewport.addEventListener('pointerdown', () => this.endRename(true));
     this.hint = el(this.viewport, 'div', 'lt-hint');
     this.emptyEl = el(this.viewport, 'div', 'lt-empty', tr('Здесь пока пусто. Нажми «Тезис», чтобы начать схему.'));
     this.brokenEl = el(this.viewport, 'div', 'lt-empty lt-broken-note', tr('Этот файл не читается как дерево, поэтому плагин его не меняет. Открой его в другом приложении или верни прошлую версию через «Восстановление файлов» в настройках Obsidian.'));
@@ -1360,6 +1454,7 @@ class LogicTreeView extends TextFileView {
     });
     this.registerDomEvent(activeDocument, 'visibilitychange', () => {
       if (activeDocument.visibilityState !== 'hidden') return;
+      this.endRename(true);
       if (this.edit && this.editor.value.trim()) this.finishEdit();
       this.flushSave();
     });
@@ -1643,7 +1738,7 @@ class LogicTreeView extends TextFileView {
   topReserve() {
     const box = this.viewport.getBoundingClientRect();
     let bottom = box.top;
-    [this.tip, this.hint].forEach(x => {
+    [this.tabs, this.tip, this.hint].forEach(x => {
       if (x.style.display === 'none') return;
       bottom = Math.max(bottom, x.getBoundingClientRect().bottom);
     });
@@ -1956,7 +2051,118 @@ class LogicTreeView extends TextFileView {
     if (showPanel) this.renderPanel();
   }
 
+  // ---------- Деревья файла ----------
+
+  paintTabs() {
+    const several = this.boards.length > 1;
+    this.tabs.toggle(several);
+    this.contentEl.classList.toggle('lt-has-tabs', several);
+    const key = JSON.stringify([this.board, this.boards.map(b => b.name)]);
+    if (this.renaming || key === this.tabsKey) return;
+    this.tabsKey = key;
+    this.tabs.textContent = '';
+    if (!several) return;
+    this.boards.forEach((b, i) => {
+      const on = i === this.board;
+      const tab = button(this.tabs, `lt-tab${on ? ' is-on' : ''}`, b.name, e => (on ? this.showTabMenu(e) : this.openBoard(i)));
+      tab.setAttribute('aria-pressed', String(on));
+      if (!on) return;
+      setIcon(el(tab, 'span', 'lt-tab-more'), 'chevron-down');
+      this.tabOn = tab;
+    });
+    button(this.tabs, 'lt-tab lt-tab-add', tr('Добавить дерево'), () => this.newBoard(), 'plus');
+    this.tabOn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  showTabMenu(e) {
+    const menu = new Menu();
+    menu.addItem(item => item.setTitle(tr('Переименовать')).setIcon('pencil').onClick(() => this.startRename()));
+    menu.addItem(item => {
+      item.setTitle(tr('Удалить это дерево')).setIcon('trash-2').onClick(() => this.removeBoard());
+      if (item.setWarning) item.setWarning(true);
+    });
+    menu.showAtMouseEvent(e);
+  }
+
+  // Показывает дерево с этим номером там, где его оставили.
+  showBoard(i) {
+    this.resetCanvas();
+    this.board = i;
+    this.plugin.lastBoard.set(this.file.path, i);
+    this.render();
+    const { place } = this.boards[i];
+    if (place && place.w === this.viewport.clientWidth && this.doc.nodes.length) {
+      this.view = { ...place.view };
+      this.apply(false);
+    } else this.fit(false);
+  }
+
+  openBoard(i) {
+    this.endRename(true);
+    if (this.edit) this.finishEdit();
+    this.boards[this.board].place = { w: this.viewport.clientWidth, view: { ...this.view } };
+    this.showBoard(i);
+    if (!this.doc.nodes.length) this.beginDraft({ parents: [], q: '', side: '' });
+  }
+
+  newBoard() {
+    if (this.broken !== null || !this.file) return;
+    this.endRename(true);
+    if (this.edit) this.finishEdit();
+    this.remember();
+    addBoard(this.boards);
+    this.scheduleSave();
+    this.openBoard(this.boards.length - 1);
+  }
+
+  removeBoard() {
+    if (this.edit) this.finishEdit();
+    this.remember();
+    const [gone] = this.boards.splice(this.board, 1);
+    if (this.boards.length === 1) this.boards[0].name = '';
+    this.scheduleSave();
+    this.showBoard(Math.max(0, this.board - 1));
+    new Notice(tr('Дерево «{name}» удалено. Кнопка «Назад» вернёт его.', { name: gone.name }));
+  }
+
+  startRename() {
+    if (this.edit) this.finishEdit();
+    const input = el(null, 'input', 'lt-tab-name');
+    input.type = 'text';
+    input.value = this.boards[this.board].name;
+    input.maxLength = BOARD_NAME_MAX;
+    input.setAttribute('aria-label', tr('Имя дерева'));
+    input.setAttribute('enterkeyhint', 'done');
+    input.addEventListener('keydown', e => {
+      if (e.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.endRename(e.key === 'Enter');
+    });
+    input.addEventListener('blur', () => this.endRename(true));
+    this.renaming = input;
+    this.tabOn.replaceWith(input);
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+
+  endRename(keep) {
+    const input = this.renaming;
+    if (!input) return;
+    this.renaming = null;
+    this.tabsKey = '';
+    const board = this.boards[this.board];
+    const name = boardName(this.boards, input.value, board);
+    if (keep && name && name !== board.name) {
+      this.remember();
+      board.name = name;
+      this.scheduleSave();
+    }
+    this.paint();
+  }
+
   paintMessages() {
+    this.paintTabs();
     const count = this.doc.nodes.length;
     const hints = {
       merge: tr('Отметь блоки, которые сходятся в один'),
@@ -2003,6 +2209,8 @@ class LogicTreeView extends TextFileView {
     const fit = button(this.pill, 'lt-btn', tr('Вся схема'), () => this.fit(true), 'maximize');
     fit.disabled = !this.doc.nodes.length;
     button(this.pill, 'lt-btn lt-pill-questions', tr('Вопросы этого дерева'), () => this.openQuestions(), 'list-plus');
+    // Дальше деревья добавляются плюсом возле вкладок.
+    if (this.boards.length === 1) button(this.pill, 'lt-btn', tr('Добавить второе дерево'), () => this.newBoard(), 'copy-plus');
     const add = el(this.pill, 'button', 'lt-btn lt-primary lt-add');
     setIcon(el(add, 'span', 'lt-add-icon'), 'plus');
     el(add, 'span', '', tr('Тезис|кнопка'));
@@ -2134,7 +2342,7 @@ class LogicTreeView extends TextFileView {
   // ---------- Сохранение и отмена ----------
 
   remember() {
-    this.history.push({ doc: JSON.stringify(this.doc), sel: this.sel });
+    this.history.push({ boards: JSON.stringify(this.boards), board: this.board, sel: this.sel });
     if (this.history.length > 80) this.history.shift();
     this.anchor = this.sel;
   }
@@ -2160,7 +2368,11 @@ class LogicTreeView extends TextFileView {
     if (!last) return;
     // Список своих вопросов отмена не трогает: она возвращает только блоки.
     const { questions } = this.doc;
-    this.doc = { ...JSON.parse(last.doc), questions };
+    const count = this.boards.length;
+    this.boards = JSON.parse(last.boards);
+    this.boards.forEach(b => { b.doc.questions = questions; });
+    // Отмена показывает то дерево, в котором было изменение.
+    if (last.board !== this.board || count !== this.boards.length) this.showBoard(last.board);
     this.sel = last.sel;
     this.mode = null;
     this.panelOpen = false;
@@ -2361,7 +2573,9 @@ class LogicTreeView extends TextFileView {
 
   // Убирает вопрос из списка. На стрелках, где он уже стоит, он остаётся.
   dropQuestion(q) {
-    this.doc.questions = this.doc.questions.filter(x => x !== q);
+    // Список общий у всех деревьев файла, поэтому меняется он сам, а не его копия.
+    const { questions } = this.doc;
+    questions.splice(questions.indexOf(q), 1);
     if (this.edit && this.edit.kind === 'draft' && this.edit.q === q) this.edit.q = nextQuestion(this.doc, this.edit.parents);
     this.scheduleSave();
     this.render();
@@ -2421,8 +2635,8 @@ class LogicTreeView extends TextFileView {
       return;
     }
     try {
-      const path = planPathFor(this.file.path);
-      const text = speechPlan(this.doc, this.file.basename);
+      const path = planPathFor(this.file.path, this.boards[this.board].name);
+      const text = speechPlan(this.doc, this.treeTitle());
       const { vault } = this.app;
       let file = vault.getAbstractFileByPath(path);
       if (file) await vault.process(file, () => text);
@@ -2685,7 +2899,7 @@ class LogicTreeView extends TextFileView {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PAPER.text;
     ctx.font = font(17);
-    ctx.fillText(wrapText(this.file.basename, width - MARGIN * 2, s => ctx.measureText(s).width)[0], MARGIN, EXPORT_TOP / 2 + 6);
+    ctx.fillText(wrapText(this.treeTitle(), width - MARGIN * 2, s => ctx.measureText(s).width)[0], MARGIN, EXPORT_TOP / 2 + 6);
     ctx.translate((width - g.width) / 2, EXPORT_TOP);
 
     const opp = id => this.node(id).side === 'o';
@@ -2758,9 +2972,9 @@ class LogicTreeView extends TextFileView {
         imgH: canvas.height,
         pageW: width * 0.75,
         pageH: height * 0.75,
-        title: this.file.basename,
+        title: this.treeTitle(),
       });
-      const path = pdfPathFor(this.file.path);
+      const path = pdfPathFor(this.file.path, this.boards[this.board].name);
       const { vault } = this.app;
       let file = vault.getAbstractFileByPath(path);
       if (file) await vault.modifyBinary(file, pdf.buffer);
@@ -3320,6 +3534,8 @@ class LogicTreeSettingTab extends PluginSettingTab {
 class LogicTreePlugin extends obsidian.Plugin {
   async onload() {
     this.data = { focus: true, tips: {}, ...(await this.loadData()) };
+    // Какая вкладка была открыта в файле: помнится, пока Obsidian запущен.
+    this.lastBoard = new Map();
     this.applyLanguage();
     this.addSettingTab(new LogicTreeSettingTab(this.app, this));
     this.data.training = parseTraining(this.data.training);
@@ -3329,7 +3545,7 @@ class LogicTreePlugin extends obsidian.Plugin {
     this.registerExtensions([EXTENSION], VIEW_TYPE);
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.syncNav()));
     this.addRibbonIcon('network', tr('Новое дерево'), () => this.createTree());
-    this.addRibbonIcon('timer', tr('Тренировка дебатов'), () => this.openTrainer());
+    this.addRibbonIcon('timer', tr('Тренировка речи'), () => this.openTrainer());
     this.addCommand({ id: 'new-tree', name: tr('Новое дерево'), callback: () => this.createTree() });
     this.addCommand({
       id: 'export-pdf',
@@ -3349,7 +3565,7 @@ class LogicTreePlugin extends obsidian.Plugin {
         return Boolean(view);
       },
     });
-    this.addCommand({ id: 'trainer', name: tr('Тренировка дебатов'), callback: () => this.openTrainer() });
+    this.addCommand({ id: 'trainer', name: tr('Тренировка речи'), callback: () => this.openTrainer() });
   }
 
   async openTrainer() {
@@ -3441,6 +3657,10 @@ Object.assign(module.exports, {
   nextQuestion,
   layout,
   parseDoc,
+  parseFile,
+  fileText,
+  addBoard,
+  boardName,
   visibleIds,
   hiddenCount,
   focusIds,

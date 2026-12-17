@@ -21,6 +21,7 @@ They come up in this order along a branch, and a question you have already answe
 Tap the list-and-plus button at the bottom and write your own. Your questions belong to that tree only: they are saved inside its file and never show up in other trees. A new tree starts with the five quick questions and a clean list.
 
 ### See both sides and speak
+- Keep several trees in one file, for example **For** and **Against**, and switch between them with the tabs at the top. The copy-and-plus button at the bottom adds the second tree; tap the open tab to rename or delete it.
 - Mark blocks as the other side's (blue) and tap **Reply** to answer them.
 - **Speech plan** turns the tree into a note: each claim with its questions and answers as a list.
 - **Speaking practice** (the timer icon) gives you a random topic, 15 minutes of guided prep and a 7-minute speech with time marks. Each session is saved as a note.
@@ -67,5 +68,6 @@ node --test tests/logic.test.js
 **Logic Tree** — деревья вопросов для решений, учёбы и выступлений на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
 - Пять быстрых вопросов подставляются по очереди: почему это правда, почему это важно, к чему приведёт, почему нельзя решить иначе, почему это важнее доводов другой стороны.
 - Свои вопросы добавляются к конкретному дереву и в другие деревья не попадают.
+- В одном файле может быть несколько деревьев, например «За» и «Против»: они переключаются вкладками сверху.
 - Есть план речи заметкой и тренировка выступлений со случайной темой и таймером.
 - Язык интерфейса меняется в *Настройки → Logic Tree → Язык*. Русский включается сам, если Obsidian на русском.

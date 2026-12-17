@@ -540,6 +540,66 @@ body.lt-nav-hidden .mobile-navbar {
 
 /* Сообщения */
 
+/* Вкладки: несколько деревьев в одном файле */
+
+.lt-tabs {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  max-width: calc(100% - 16px);
+  padding: 4px;
+  overflow-x: auto;
+  border-radius: 22px;
+  background: var(--background-primary);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  transform: translateX(-50%);
+  scrollbar-width: none;
+}
+
+.lt-root button.lt-tab {
+  flex: 0 0 auto;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lt-root button.lt-tab.is-on {
+  padding-right: 8px;
+  background: var(--lt-yellow);
+  color: var(--lt-ink);
+}
+
+.lt-tab-more {
+  display: inline-flex;
+}
+
+.lt-root button.lt-tab-add {
+  width: 36px;
+  padding: 0;
+}
+
+.lt-root input.lt-tab-name {
+  flex: 0 0 auto;
+  width: 150px;
+  height: 36px;
+  border-radius: 18px;
+  font-size: 16px;
+}
+
+.lt-has-tabs .lt-hint,
+.lt-has-tabs .lt-tip {
+  top: 60px;
+}
+
 .lt-hint {
   position: absolute;
   top: 8px;

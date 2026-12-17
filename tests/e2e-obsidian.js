@@ -1247,12 +1247,12 @@ const keyboard = async open => {
   await step('Тренировка открывается значком таймера', async () => {
     // На телефоне значки левой панели собраны в меню действий Obsidian: здесь нажимается сам значок.
     const found = await ev(`(() => {
-      const item = (app.workspace.leftRibbon.items || []).find(i => i.title === 'Тренировка дебатов');
+      const item = (app.workspace.leftRibbon.items || []).find(i => i.title === 'Тренировка речи');
       if (!item) return false;
       item.callback();
       return true;
     })()`);
-    assert.ok(found, 'есть значок таймера «Тренировка дебатов»');
+    assert.ok(found, 'есть значок таймера «Тренировка речи»');
     await sleep(900);
     await ev(PAGE_HELPERS);
     const s = await tr();
@@ -1417,6 +1417,105 @@ const keyboard = async open => {
     assert.strictEqual(fs.readdirSync(path.join(VAULT, 'Тренировки')).length, 1);
   });
 
+  // ---------- Несколько деревьев в одном файле ----------
+  await newTree();
+  const bothFile = await ev(`ltView().file.path`);
+  const tab = t => tapIn('.lt-tab', t, `вкладка ${t}`);
+  const tabs = () => ev(`[...ltRoot().querySelectorAll('.lt-tab:not(.lt-tab-add)')].map(t => t.textContent + (t.classList.contains('is-on') ? '*' : ''))`);
+  const onDisk = () => JSON.parse(fs.readFileSync(path.join(VAULT, bothFile), 'utf8'));
+  const tabMenu = async (name, item) => {
+    await tab(name);
+    await sleep(700);
+    const c = await ev(`(() => { const e = [...document.querySelectorAll('.menu .menu-item')].find(m => m.querySelector('.menu-item-title').textContent === ${JSON.stringify(item)}); return e ? ltCenter(e) : null; })()`);
+    assert.ok(c, `в меню вкладки нет пункта: ${item}`);
+    await tap(c.x, c.y);
+    await sleep(300);
+  };
+  await type('Надо запретить машины в центре');
+  await key('Enter');
+  await type('Станет чище воздух');
+  await tapBackground();
+  await fitAll();
+  await step('Пока дерево одно, вкладок нет, кнопка второго дерева помещается внизу', async () => {
+    assert.deepStrictEqual(await tabs(), []);
+    assert.strictEqual(onDisk().boards, undefined);
+    assert.ok(await ev(`(() => { const r = ltRoot().querySelector('.lt-pill').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`));
+  });
+  await pill('Добавить второе дерево');
+  await sleep(300);
+  await step('Второе дерево открывается пустым и сразу ждёт тезис', async () => {
+    assert.deepStrictEqual(await tabs(), ['За', 'Против*']);
+    const s = await state();
+    assert.deepStrictEqual(s.nodes, []);
+    assert.ok(s.edit && s.focused, JSON.stringify(s));
+    await shot('tabs-1-new');
+  });
+  await type('Запрет навредит магазинам');
+  await key('Enter');
+  await type('Покупатели уедут в торговые центры');
+  await step('Переключение во время ввода сохраняет написанное', async () => {
+    await tab('За');
+    assert.deepStrictEqual(await tabs(), ['За*', 'Против']);
+    assert.deepStrictEqual((await state()).nodes, ['Надо запретить машины в центре', 'Станет чище воздух']);
+    assert.ok(await ev(`!!ltBlock('Станет чище воздух') && !ltBlock('Запрет навредит магазинам')`));
+    await sleep(500);
+    assert.deepStrictEqual(onDisk().boards.map(b => b.nodes.map(n => n.text)), [['Надо запретить машины в центре', 'Станет чище воздух'], ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']]);
+    await shot('tabs-2-for');
+  });
+  await step('Схема не прячется под вкладками', async () => {
+    await fitAll();
+    assert.ok(await ev(`ltRoot().querySelector('.lt-node').getBoundingClientRect().top >= ltRoot().querySelector('.lt-tabs').getBoundingClientRect().bottom`));
+    assert.ok(await ev(`(() => { const r = ltRoot().querySelector('.lt-tabs').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`));
+  });
+  await step('Вкладка запоминает, где её оставили', async () => {
+    await touchPath({ x: 200, y: 560 }, { x: 170, y: 500 });
+    const before = await state();
+    await tab('Против');
+    await tab('За');
+    const after = await state();
+    assert.deepStrictEqual([after.x, after.y, after.k], [before.x, before.y, before.k]);
+  });
+  await step('Вкладка переименовывается, имя сохраняется нажатием мимо', async () => {
+    await tabMenu('За', 'Переименовать');
+    assert.ok(await ev(`document.activeElement === ltFind('.lt-tab-name')`));
+    await shot('tabs-3-rename');
+    await type('Правительство');
+    await tapBackground();
+    assert.deepStrictEqual(await tabs(), ['Правительство*', 'Против']);
+    await tab('Против');
+    await tabMenu('Против', 'Переименовать');
+    await type('Оппозиция');
+    await key('Enter');
+    assert.deepStrictEqual(await tabs(), ['Правительство', 'Оппозиция*']);
+    await sleep(500);
+    assert.deepStrictEqual(onDisk().boards.map(b => b.name), ['Правительство', 'Оппозиция']);
+  });
+  await step('Удалённое дерево возвращается кнопкой «Назад»', async () => {
+    await tabMenu('Оппозиция', 'Удалить это дерево');
+    assert.deepStrictEqual(await tabs(), []);
+    assert.deepStrictEqual((await state()).nodes, ['Надо запретить машины в центре', 'Станет чище воздух']);
+    await sleep(500);
+    assert.strictEqual(onDisk().boards, undefined);
+    await ev(`document.querySelectorAll('.notice').forEach(n => n.remove())`);
+    await pill('Назад');
+    assert.deepStrictEqual(await tabs(), ['Правительство', 'Оппозиция*']);
+    assert.deepStrictEqual((await state()).nodes, ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']);
+  });
+  await step('План речи собирается по открытой вкладке', async () => {
+    const c = await paneMenu('План речи');
+    await tap(c.x, c.y);
+    await sleep(1500);
+    const note = fs.readFileSync(path.join(VAULT, bothFile.replace(/\.tree$/, ' — Оппозиция — план речи.md')), 'utf8');
+    assert.ok(note.includes('Запрет навредит магазинам') && !note.includes('Станет чище воздух'), note);
+  });
+  await ev(`app.workspace.getLeaf(true).openFile(app.vault.getAbstractFileByPath(${JSON.stringify(bothFile)}))`);
+  await sleep(900);
+  await ev(PAGE_HELPERS);
+  await step('При новом открытии файла видна последняя вкладка', async () => {
+    assert.deepStrictEqual(await tabs(), ['Правительство', 'Оппозиция*']);
+    assert.deepStrictEqual((await state()).nodes, ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']);
+  });
+
   // ---------- 3.0: английский интерфейс ----------
   // Весь текст плагина на экране: видимые надписи, подсказки в полях и подписи для экранного доступа.
   const cyrillicOnScreen = () => ev(`(() => {
@@ -1492,7 +1591,7 @@ const keyboard = async open => {
   await ev(`app.commands.executeCommandById('logic-tree:trainer')`);
   await sleep(900);
   await ev(PAGE_HELPERS);
-  await step('English: debate practice uses English motions and labels', async () => {
+  await step('English: speaking practice uses English motions and labels', async () => {
     const s = await tr();
     assert.strictEqual(s.stage, 'start');
     assert.match(s.values.motion, /^This House\b/);
