@@ -8,6 +8,11 @@ const { PluginSettingTab, Setting, ItemView, TextFileView, Notice, Menu, Scope, 
 // Тот же словарь сопоставляет вопросы на стрелках: дерево на одном языке работает в интерфейсе на другом.
 const EN = {
   // Вопросы на стрелках
+  "Почему это правда?": "Why is this true?",
+  "К чему это приведёт?": "What will it lead to?",
+  "Почему нельзя решить это другим способом?": "Why can't it be solved another way?",
+  "Почему это важнее, чем аргументы соперников?": "Why does it outweigh the other side's arguments?",
+  // Вопросы прежних версий: по ним узнаются стрелки старых деревьев
   "Что происходит?": "What is happening?",
   "Почему так происходит?": "Why is this happening?",
   "Что это значит?": "What does it mean?",
@@ -31,14 +36,6 @@ const EN = {
   "Критичность": "Severity",
   "Меньшинства": "Minorities",
   "Необратимость": "Irreversibility",
-  "почему это правда?": "why is it true?",
-  "Цепочка от тезиса к результату, по одному звену. Сначала логика, пример будет на следующем шаге.": "The chain from the claim to the result, one link at a time. Logic first; the example comes next.",
-  "какой пример?": "what is an example?",
-  "Случай из жизни, который подтверждает логику. Можно пропустить: нажми «Дальше».": "A real case that backs up the logic. You can skip it: tap “Next”.",
-  "к чему ведёт и для кого?": "what is the impact, and for whom?",
-  "Что меняется в жизни людей и для кого именно, особенно для уязвимых групп. Без преувеличений.": "What changes in people's lives and for whom, especially vulnerable groups. No exaggeration.",
-  "почему это важнее?": "why does it outweigh?",
-  "Почему это перевешивает соперника. Нажми критерий или напиши свой.": "Why this outweighs the other side. Tap a criterion or write your own.",
 
   // Позиции британского формата
   "ОП": "OG",
@@ -54,222 +51,57 @@ const EN = {
   "Закрывающая Оппозиция": "Closing Opposition",
   "Второй стол против": "Second bench against",
 
-  // Типы резолюций
-  "Действие": "Policy",
-  "ЭП запретит, введёт, ограничит": "This House would ban, introduce, limit",
-  "Оставить всё как есть или предложить свой вариант вместо этой меры. Одной фразой.": "Keep things as they are, or propose your own alternative to this measure. In one sentence.",
-  "Проблема есть, и мера решает её лучше, чем если оставить всё как есть.": "The problem is real, and the measure solves it better than the status quo.",
-  "Мера не сработает, навредит больше, чем поможет, или есть способ лучше.": "The measure won't work, does more harm than good, or there is a better way.",
-  "Механизм": "Mechanism",
+  // Вопросы прежнего «Разбора»: старые деревья узнаются на обоих языках
   "Как это будет работать?": "How will it work?",
-  "Кто вводит меру, как именно, что будет за нарушение.": "Who introduces the measure, how exactly, and what happens on violation.",
-  "Сожаление": "Regret",
-  "ЭП сожалеет о…": "This House regrets…",
-  "Чем мир с этим явлением лучше, чем мир без него. Одной фразой.": "Why the world with this is better than the world without it. In one sentence.",
-  "Без этого явления мир был бы лучше.": "The world would be better without this.",
-  "С этим явлением мир лучше или хотя бы не хуже.": "The world is better with this, or at least no worse.",
-  "Сейчас": "Now",
   "Что происходит сейчас?": "What is happening now?",
-  "Опиши явление, о котором сожалеет палата, и к чему оно приводит.": "Describe the thing the House regrets and what it leads to.",
-  "Мир без этого": "World without it",
   "Каким был бы мир без этого?": "What would the world be like without it?",
-  "Что было бы вместо этого явления. С этим миром сравнивают обе стороны.": "What would exist instead. Both sides compare against this world.",
-  "Оценка": "Value",
-  "ЭП считает, что…": "This House believes that…",
-  "Какое утверждение Оппозиция защищает вместо этого. Одной фразой.": "Which claim the Opposition defends instead. In one sentence.",
-  "Утверждение верно по самому важному критерию.": "The claim holds by the most important criterion.",
-  "Утверждение неверно, или важнее другое.": "The claim is false, or something else matters more.",
-  "Критерий": "Criterion",
   "По какому критерию судить?": "By what criterion do we judge?",
-  "Что здесь важнее всего: свобода, безопасность, благополучие, справедливость.": "What matters most here: freedom, safety, wellbeing, fairness.",
-  "Поддержка": "Support",
-  "ЭП поддерживает, выступает против": "This House supports, opposes",
-  "Почему это не стоит поддерживать и что стоит поддержать вместо этого. Одной фразой.": "Why this shouldn't be supported and what should be supported instead. In one sentence.",
-  "Это явление в целом приносит больше пользы, чем вреда.": "Overall, this does more good than harm.",
-  "Это явление приносит больше вреда, чем пользы.": "This does more harm than good.",
-  "Что поддерживаем": "What we support",
   "Как это выглядит в жизни?": "What does it look like in real life?",
-  "Кто и что делает, когда это явление есть. Конкретные примеры.": "Who does what when this exists. Concrete examples.",
-  "Последствия": "Effects",
-  "Что меняется для людей, когда этого становится больше.": "What changes for people as there is more of it.",
-  "Сравнение": "Comparison",
-  "ЭП предпочитает…": "This House prefers…",
-  "Второй вариант из сравнения: чем именно он лучше. Одной фразой.": "The second option in the comparison: what exactly makes it better. In one sentence.",
-  "Первый вариант лучше по самому важному критерию.": "The first option is better by the most important criterion.",
-  "Второй вариант лучше, или они равны.": "The second option is better, or they are equal.",
-  "Варианты": "Options",
   "Что с чем сравниваем?": "What are we comparing?",
-  "Опиши оба варианта так, как они выглядят в жизни.": "Describe both options as they look in real life.",
   "По какому критерию выбирать?": "By what criterion do we choose?",
-  "От лица участника": "As an actor",
-  "ЭП, будучи…": "This House, as…",
-  "Как этому участнику лучше поступить вместо того, что предлагает резолюция. Одной фразой.": "What this actor should do instead of what the motion proposes. In one sentence.",
-  "Участнику выгоднее поступить так, как в резолюции.": "The actor is better off doing what the motion says.",
-  "Участнику выгоднее поступить иначе.": "The actor is better off doing something else.",
-  "Цели участника": "Actor's goals",
   "Чего хочет этот участник?": "What does this actor want?",
-  "От чьего лица резолюция и что для него важнее всего.": "Whose point of view the motion takes and what matters most to them.",
   "Какие у него варианты?": "What are their options?",
-  "Что он может сделать вместо того, что предлагает резолюция.": "What they could do instead of what the motion proposes.",
-
-  // Жизненные решения
-  "Делать или нет": "Yes or no",
-  "Стоит ли…, идти ли…": "Should I…, is it worth…",
-  "Цель": "Goal",
   "Зачем мне это?": "Why do I want this?",
-  "Чего хочу добиться. Одной фразой.": "What I want to achieve. In one sentence.",
-  "За": "For",
   "Что я получу?": "What will I gain?",
-  "По одной выгоде: деньги, время, здоровье, учёба, отношения.": "One benefit at a time: money, time, health, studies, relationships.",
-  "Против": "Against",
   "Что я потеряю?": "What will I lose?",
-  "Чем придётся заплатить и что может пойти не так. По одному.": "What it will cost and what could go wrong. One at a time.",
-  "Худший случай": "Worst case",
   "Что самое плохое может случиться?": "What is the worst that could happen?",
-  "И можно ли будет это исправить.": "And whether it could be undone.",
-  "Решение": "Decision",
   "Что решаю?": "What do I decide?",
-  "Да или нет, и первый шаг: что сделаю в ближайшие дни.": "Yes or no, and the first step: what I'll do in the next few days.",
-  "Выбор из вариантов": "Choose between options",
-  "Это или то, какой взять": "This or that, which one",
-  "Что важно": "What matters",
   "Что для меня важно?": "What matters to me?",
-  "По одному: деньги, время, здоровье, учёба, спокойствие.": "One at a time: money, time, health, studies, peace of mind.",
   "Какие есть варианты?": "What are the options?",
-  "По одному варианту. Потом спрошу плюсы и минусы каждого.": "One option at a time. Then you'll be asked for the pros and cons of each.",
   "Какие плюсы?": "What are the pros?",
-  "какие плюсы?": "what are the pros?",
-  "Чем этот вариант хорош для того, что тебе важно.": "How this option is good for what matters to you.",
   "Какие минусы?": "What are the cons?",
-  "какие минусы?": "what are the cons?",
-  "Чем этот вариант плох и чего он будет стоить.": "What is bad about this option and what it will cost.",
   "Что выбираю?": "What do I choose?",
-  "Какой вариант и почему. И первый шаг.": "Which option and why. And the first step.",
-  "Решить проблему": "Solve a problem",
-  "Не получается…, как…": "I can't…, how do I…",
-  "Проблема": "Problem",
   "В чём именно проблема?": "What exactly is the problem?",
-  "Что происходит и чем это мешает. Конкретно, с примером.": "What is happening and why it gets in the way. Be specific, with an example.",
-  "Причины": "Causes",
-  "По одной причине. На каждую можно спросить «почему» ещё раз плюсом под блоком.": "One cause at a time. You can ask “why” again on any of them with the plus below it.",
-  "Способы": "Ways",
   "Что можно сделать?": "What could be done?",
-  "Все способы подряд, даже странные. Выбирать будешь на следующем шаге.": "Every way you can think of, even odd ones. You'll choose in the next step.",
-  "Первый шаг": "First step",
   "Что сделаю первым?": "What will I do first?",
-  "Одно небольшое действие и когда именно.": "One small action, and exactly when.",
-
-  // Разбор темы
-  "Разобрать тему": "Study a topic",
-  "Понять, выучить, объяснить": "Understand, learn, explain",
-  "Что это": "What it is",
   "Что это такое?": "What is it?",
-  "Своими словами, как объяснить другу.": "In your own words, as you would explain it to a friend.",
-  "Зачем это": "Why it matters",
-  "Где это нужно: на экзамене, в работе, в жизни.": "Where you need it: in exams, at work, in life.",
-  "Как устроено": "How it works",
   "Из чего состоит?": "What is it made of?",
-  "Главные части или шаги, по одному. Каждый можно развернуть плюсом под блоком.": "The main parts or steps, one at a time. Expand any of them with the plus below it.",
-  "Примеры": "Examples",
-  "Конкретный случай, задача или пример из жизни.": "A concrete case, a problem, or an everyday example.",
-  "Связи": "Connections",
   "С чем это связано?": "What is it connected to?",
-  "С какими темами, которые ты уже знаешь, это связано и чем отличается.": "Topics you already know that relate to this, and how it differs from them.",
-  "Что непонятно": "Open questions",
   "Что пока непонятно?": "What is still unclear?",
-  "Вопросы, на которые ещё нет ответа. Их стоит разобрать дальше или спросить.": "Questions you can't answer yet. Dig into them next, or ask someone.",
-
-  // Общие разделы дебатов
-  "Определения": "Definitions",
   "Что значат слова?": "What do the words mean?",
-  "Что значат ключевые слова резолюции?": "What do the key words of the motion mean?",
-  "По одному слову. Например: «романтизация: показывать только хорошую сторону».": "One word at a time. For example: “romanticization: showing only the good side”.",
-  "Бремя": "Burden",
   "Что доказать?": "What must be proven?",
-  "Фрейм": "Frame",
   "В каком мире спор?": "What world is the debate in?",
-  "Фрейм: что происходит сейчас и в чём проблема?": "Frame: what is happening now, and what is the problem?",
-  "По одной мысли. Строй так, чтобы было выгодно твоей стороне, но честно: идеальный мир судья не примет.": "One thought at a time. Frame it in your side's favour, but honestly: judges won't accept a perfect world.",
   "Кого это задевает сильнее всего?": "Who does this affect most?",
-  "Группы, для которых изменится больше всего: бедные, женщины, дети, меньшинства.": "The groups for whom the most changes: the poor, women, children, minorities.",
-  "Участники": "Actors",
   "Кого это затрагивает?": "Who does this affect?",
-  "По одному участнику. Например: матери, дети, государство.": "One actor at a time. For example: mothers, children, the state.",
-  "что получает?": "what do they gain?",
-  "Что этому участнику выгодно, если резолюция принята.": "What this actor gains if the motion passes.",
-  "что теряет?": "what do they lose?",
-  "Чем этот участник платит, если резолюция принята.": "What this actor pays if the motion passes.",
-  "Правительство": "Government",
   "Почему да?": "Why yes?",
-  "Оппозиция": "Opposition",
   "Почему нет?": "Why no?",
-  "Расширение": "Extension",
   "Что нового?": "What is new?",
-  "Расширение: что нового скажешь ты?": "Extension: what new will you bring?",
-  "То, чего не скажет первый стол. Где искать: другой участник, другой мотив, долгий срок, уязвимая группа, принцип вместо практики.": "What the opening bench won't say. Where to look: another actor, another motive, the long term, a vulnerable group, principle instead of practice.",
-  "Столкновение": "Clash",
   "Где главный спор?": "Where is the main clash?",
   "Где главное столкновение сторон?": "Where do the sides clash most?",
-  "В чём стороны не согласны по сути. Обычно это и решает раунд.": "Where the sides really disagree. This usually decides the round.",
-  "По одному аргументу. Развить каждый можно потом плюсом под блоком.": "One argument at a time. You can develop each one later with the plus below it.",
-  "Аргументы соперника, по одному. Потом ответишь на каждый.": "The other side's arguments, one at a time. You'll respond to each one later.",
-  "Аргументы Правительства: почему да?": "Government arguments: why yes?",
-  "Твои аргументы: почему да?": "Your arguments: why yes?",
-  "Что скажет Правительство: почему да?": "What will Government say: why yes?",
-  "Аргументы Оппозиции: почему нет?": "Opposition arguments: why no?",
-  "Что скажет Оппозиция: почему нет?": "What will Opposition say: why no?",
-  "Твои аргументы: почему нет?": "Your arguments: why no?",
   "Что скажет первый стол твоей стороны?": "What will the opening bench on your side say?",
-  "Аргументы, которые, скорее всего, возьмёт открывающая команда. Повторять их нельзя: твоё пойдёт в расширение.": "Arguments the opening team will most likely take. You can't repeat them: yours go into the extension.",
-  "Бремя: что нужно доказать твоей стороне?": "Burden: what does your side need to prove?",
-  "Бремя: что нужно доказать каждой стороне?": "Burden: what does each side need to prove?",
-  "Правительству: {gov} Оппозиции: {opp}": "Government: {gov} Opposition: {opp}",
-  "Твоя линия: что защищает Оппозиция?": "Your line: what does the Opposition defend?",
-  "Линия Оппозиции: что она защищает?": "Opposition line: what does it defend?",
-  "Ответ на {quote}": "Reply to {quote}",
-  "{team} отвечает на {quote}": "{team} replies to {quote}",
-  "Почему это неверно, не так важно или даже помогает тебе. Можно несколько ответов.": "Why it is wrong, matters less, or even helps you. You can add several replies.",
-  "Почему это неверно, не так важно или даже помогает другой стороне. Можно несколько ответов.": "Why it is wrong, matters less, or even helps the other side. You can add several replies.",
 
-  // Таймер подготовки
-  "определениям, бремени и фрейму": "definitions, burden and frame",
-  "участникам": "actors",
-  "аргументам": "arguments",
-  "ответам и столкновению": "replies and clash",
-  "пора к {stage}": "move on to {stage}",
+  "Критерий": "Criterion",
+  "Определения": "Definitions",
 
   // План речи
   "план речи": "speech plan",
-  "**Резолюция:** {text}": "**Motion:** {text}",
-  "**Позиция:** {pos}": "**Position:** {pos}",
-  "ещё не выбрана": "not chosen yet",
-  "**Что доказываем:** {text}": "**What we prove:** {text}",
   "> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.": "> Built from the tree “{title}”. Edit the tree: changes made here are lost on the next build.",
-  "# За Оппозицию (первый стол)": "# For the Opposition (opening bench)",
-  "# За Правительство (первый стол)": "# For the Government (opening bench)",
   "_не заполнено_": "_not filled in_",
   "Почему правда": "Why it is true",
   "Пример": "Example",
   "К чему ведёт": "Impact",
   "Почему важнее": "Why it outweighs",
-  "На «{arg}»: {text}": "To “{arg}”: {text}",
-  "Сильнее всего задевает: {who}": "Affects most: {who}",
-  "## Первый спикер": "## First speaker",
   "Ответ соперникам": "Rebuttal",
-  "Первый стол уже скажет, не повторять": "The opening bench will already say this; don't repeat it",
-  "**Расширение**": "**Extension**",
-  "_Расширения пока нет: добавь его в разборе._": "_No extension yet: add one in the breakdown._",
-  "## Второй спикер": "## Second speaker",
-  "Главные споры": "Main clashes",
-  "_Без новых аргументов. Покажи, почему ваша команда лучше трёх остальных._": "_No new arguments. Show why your team beats the other three._",
-  "Наша линия": "Our line",
-  "Ответ Правительству": "Reply to the Government",
-  "Ответ Оппозиции": "Reply to the Opposition",
-  "Ответ на новое от Правительства": "Reply to anything new from the Government",
-  "запиши во время раунда": "note it down during the round",
-  "**Аргументы:** {list}": "**Arguments:** {list}",
-  "_Новых аргументов нет: углуби первые через ещё одно «почему правда?» или импакт._": "_No new arguments: deepen the first ones with another “why is it true?” or an impact._",
-  "Главный спор": "Main clash",
 
   // Тренажёр
   "Тренировки": "Debate practice",
@@ -320,61 +152,31 @@ const EN = {
   "**Время:** {list}": "**Time:** {list}",
   "## Лист речи": "## Speech sheet",
   "## Подготовка": "## Prep",
-  "{part}: {field}": "{part}: {field}",
 
   // Подсказки и справка
-  "Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам. Для решений, учёбы и дебатов есть «Разбор» внизу.": "Type a thought and press the bottom-right key on the keyboard: the next block starts by itself. For decisions, studying and debates, use “Guide” at the bottom.",
   "Плюс снизу начинает следующий блок, плюс справа начинает блок рядом. Удержи блок, чтобы перенести его.": "The plus below starts the next block, the plus on the right starts one beside it. Press and hold a block to move it.",
   "Нажми на блок: снизу и справа появятся плюсы, слева значок сворачивания ветки.": "Tap a block: pluses appear below and to the right, and a collapse button on the left.",
   "Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.": "The bottom-right key on the keyboard saves the block and starts the next one. “Beside” starts a sibling block.",
-  "Вопрос на стрелке подбирается сам и учится на твоих исправлениях. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.": "The question on each arrow is picked for you and learns from your corrections. Tap an arrow label to see all questions. On desktop, pick a question with a digit key, or Alt plus a digit while typing.",
-  "Разбор: выбери «Решение», «Тему» или «Дебаты» и напиши свой вопрос, тему или резолюцию. Плагин построит каркас и спросит по шагам.": "Guide: choose “Decision”, “Topic” or “Debate” and write your question, topic or motion. The plugin builds a skeleton and walks you through it step by step.",
-  "В дебатах выбери позицию (ОП, ОО, ЗП, ЗО): твоя сторона жёлтая, соперник синий, а на каждый его аргумент будет шаг «Чем ответить?». Наверху идёт таймер на 15 минут подготовки.": "In a debate, pick your position (OG, OO, CG, CO): your side is yellow, the other side blue, and each of their arguments gets a “How to respond?” step. A 15-minute prep timer runs at the top.",
-  "Каждый твой аргумент разбирается по FRIC: почему правда, пример, к чему ведёт, почему важнее. Буквы Р И С на блоке аргумента горят, когда звено заполнено. У ЗП и ЗО есть раздел «Расширение»: то новое, чего не скажет первый стол.": "Each of your arguments is built step by step: why it is true, an example, the impact, why it outweighs. The letters R I C on an argument light up as those links are filled in. CG and CO get an “Extension” section: what the opening bench won't say.",
-  "План речи в меню с тремя точками собирает дерево в заметку по спикерам. По ней удобно говорить с телефона.": "“Speech plan” in the three-dot menu turns the tree into a note split by speaker, easy to speak from on a phone.",
   "Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».": "Debate practice opens from the timer icon: on a phone it is in the actions menu (the three-line button at the bottom), on desktop in the left ribbon. You get a random motion, 15 minutes of guided prep and a 7-minute speech. Each session is saved as a note in the “Debate practice” folder.",
   "Повторное нажатие на выбранный блок открывает правку текста.": "Tap a selected block again to edit its text.",
   "Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.": "Press, hold and drag a block: onto the middle of another block to put it underneath, onto its edge to put it beside.",
   "Кнопка «Оппонент» перекрашивает блок вместе с веткой. «Ответить» у блока соперника начинает твой ответ на него. «Свести» соединяет несколько веток в один блок.": "“Opponent” recolours a block together with its branch. “Reply” on the other side's block starts your answer to it. “Merge” joins several branches into one block.",
   "Экспорт в PDF находится в меню с тремя точками в правом верхнем углу. Файл появится рядом со схемой, в нём всё дерево целиком на белом фоне.": "“Export to PDF” is in the three-dot menu at the top right. The file appears next to the tree and shows the whole tree on a white background.",
 
-  // Вид разбора, позиции, буквы FRIC
-  "Тема": "Topic",
-  "Дебаты": "Debate",
-  "Не знаю": "Not sure",
-  "Готовлюсь к обеим сторонам": "Preparing both sides",
-  "Р": "R",
-  "почему правда": "why it is true",
-  "И": "I",
-  "к чему ведёт": "impact",
-  "С": "C",
-  "почему важнее": "why it outweighs",
-
   // Схема
   "Добавить блок ниже": "Add block below",
   "Добавить блок рядом": "Add block beside",
   "Свернуть или развернуть ветку": "Collapse or expand branch",
-  "Здесь пока пусто. Нажми «Тезис», чтобы начать схему, или значок со списком, чтобы разобрать решение, тему или резолюцию.": "Nothing here yet. Tap “Idea” to start a tree, or the list icon to work through a decision, a topic or a motion.",
   "Этот файл не читается как дерево, поэтому плагин его не меняет. Открой его в другом приложении или верни прошлую версию через «Восстановление файлов» в настройках Obsidian.": "This file can't be read as a tree, so the plugin leaves it untouched. Open it in another app, or restore an earlier version with “File recovery” in Obsidian settings.",
   "Закрыть подсказку": "Close tip",
   "Все вопросы": "All questions",
   "Свой вопрос": "Your own question",
   "Рядом": "Beside",
-  "Разбор": "Guide",
   "Как пользоваться": "How to use",
   "Закрыть справку": "Close help",
   "Вопрос на стрелке": "Arrow question",
   "Закрыть": "Close",
   "Без вопроса": "No question",
-  "Предыдущий шаг": "Previous step",
-  "Отменить последнее": "Undo last",
-  "Закрыть разбор": "Close guide",
-  "Что разбираем": "What to work through",
-  "Критерии сравнения": "Weighing criteria",
-  "Добавить блок": "Add block",
-  "Дальше": "Next",
-  "Не хватает: {list}": "Missing: {list}",
-  "Все звенья FRIC на месте": "All argument links are in place",
   "Развернуть ветку": "Expand branch",
   "Отметь блоки, которые сходятся в один": "Mark the blocks that merge into one",
   "Нажми блок, куда провести стрелку. Если стрелка уже есть, она уберётся": "Tap the block to draw an arrow to. If the arrow already exists, it is removed",
@@ -398,32 +200,9 @@ const EN = {
   "Главный тезис": "Main idea",
   "Текст блока": "Block text",
   "Какой вопрос решаешь?": "What are you deciding?",
-  "Напиши его целиком. Например: Переводиться ли в другой вуз?": "Write the whole question. For example: Should I switch universities?",
-  "Стоит ли…": "Should I…",
   "Какую тему разбираешь?": "What topic are you studying?",
-  "Напиши её коротко. Например: Цикл Кребса.": "Write it briefly. For example: The Krebs cycle.",
-  "Тема…": "Topic…",
-  "Какая резолюция?": "What is the motion?",
-  "Напиши её целиком. Например: ЭП сожалеет о романтизации материнства.": "Write it in full. For example: This House regrets the romanticization of motherhood.",
-  "ЭП…": "This House…",
   "Какое это решение?": "What kind of decision is it?",
-  "Какой это тип резолюции?": "What type of motion is it?",
-  "Похоже на «{name}». Если это не так, нажми другой вариант.": "Looks like “{name}”. If not, tap another option.",
   "Какая у тебя позиция?": "What is your position?",
-  "Твоя сторона будет жёлтой, соперник синим. У второго стола появится расширение. Позицию можно сменить в любой момент.": "Your side will be yellow, the other side blue. Closing benches get an extension. You can change your position at any time.",
-  "Шаг {n} из {total}": "Step {n} of {total}",
-  "Обе": "Both",
-  "обе стороны": "both sides",
-  "Добавлено: {n}. Ещё один?": "Added: {n}. Another one?",
-  "Ответ станет блоком": "Your answer becomes a block",
-  "Добавлено: {n}": "Added: {n}",
-  "Готово": "Done",
-  "Твоя позиция: {side}. Сменить": "Your position: {side}. Change",
-  "Время подготовки вышло. План речи в меню ⋮.": "Prep time is up. The speech plan is in the ⋮ menu.",
-  "Время идёт быстрее: {label}.": "Time is running ahead of you: {label}.",
-  "Разбор собран. План речи открывается в меню ⋮ вверху.": "Guide complete. Open the speech plan from the ⋮ menu at the top.",
-  "Разбор собран. Любой блок можно развить плюсом под ним.": "Guide complete. Develop any block with the plus below it.",
-  "План речи собирается из разбора резолюции. Начни «Разбор» в меню ⋮.": "The speech plan is built from a debate guide. Start “Guide” from the ⋮ menu.",
   "Logic Tree: план речи": "Logic Tree: speech plan",
   "Не получилось собрать план речи.": "Couldn't build the speech plan.",
   "Изменить текст": "Edit text",
@@ -478,10 +257,21 @@ const EN = {
   // Команды и настройки
   "Новое дерево": "New tree",
   "Тренировка дебатов": "Debate practice",
-  "Разбор решения, темы или резолюции": "Guide through a decision, topic or motion",
   "Язык": "Language",
   "Язык интерфейса плагина. Действует на вкладки, открытые после смены.": "The plugin's interface language. Applies to tabs opened after the change.",
   "Как в Obsidian": "Same as Obsidian",
+  // Свои вопросы дерева
+  "Вопросы этого дерева": "This tree's questions",
+  "Убрать вопрос «{q}»": "Remove the question “{q}”",
+  "Свой вопрос для этого дерева": "Your own question for this tree",
+  "Добавить вопрос": "Add question",
+  "оппонент": "opponent",
+  "План речи собирается из дерева. Сначала напиши тезис.": "The speech plan is built from the tree. Write a claim first.",
+  "Здесь пока пусто. Нажми «Тезис», чтобы начать схему.": "It's empty here. Tap “Claim” to start the tree.",
+  "Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.": "Write a thought and press the bottom-right key on the keyboard: the next block starts by itself, with its question already filled in.",
+  "Быстрых вопросов пять, и они подставляются по очереди: ответь на один и переходи к следующему. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.": "There are five quick questions, and they come up in order: answer one and move to the next. Tap an arrow label to see every question at once. On desktop, press a digit to choose, or Alt plus a digit while typing.",
+  "Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.": "Add your own questions with the list-and-plus button at the bottom. They belong to this tree only: a new tree starts with a clean list.",
+  "План речи в меню с тремя точками собирает дерево в заметку списком: вопрос и ответ. По ней удобно говорить с телефона.": "Speech plan in the ⋮ menu turns the tree into a note with a list of questions and answers, easy to speak from on a phone.",
 };
 
 // Обратная карта только для вопросов на стрелках (и «Да» с «Нет»): по ней вопрос узнаётся на любом языке.
@@ -515,35 +305,22 @@ function languageFor(setting, obsidianLang) {
 }
 
 // Таблицы ниже хранятся по-русски (*_RU), а setLanguage собирает их копии на выбранном языке.
-let QUESTIONS, CHAIN, CRITERIA, FRIC_LINKS, POSITIONS, MOTION_TYPES, LIFE_TYPES, STUDY_TYPES, TYPES;
-let SECTIONS_BEFORE, SECTIONS_AFTER, ARGUMENT_TEXT, OPENING_TEXT, TEAM_NAME, PREP_STAGES;
+let QUESTIONS, CRITERIA, POSITIONS;
 let TRAIN_MOTIONS, TRAIN_FOLDER, TRAIN_TABS, TRAIN_FIELDS, ARG_FIELDS;
-let TIP_START, TIP_SELECT, HELP_LINES, KINDS, POSITION_CHOICES, RIC;
+let TIP_START, TIP_SELECT, HELP_LINES;
 
 
 const VIEW_TYPE = 'logic-tree-view';
 const EXTENSION = 'tree';
+// Быстрые вопросы: одни и те же в каждом дереве и всегда в этом порядке.
 const QUESTIONS_RU = [
-  'Что происходит?',
-  'Почему так происходит?',
-  'Что это значит?',
-  'Что именно?',
-  'К чему это приводит?',
+  'Почему это правда?',
   'Почему это важно?',
-  'Что с этим делать?',
-  'Да',
-  'Нет',
+  'К чему это приведёт?',
+  'Почему нельзя решить это другим способом?',
+  'Почему это важнее, чем аргументы соперников?',
 ];
-// Обычный ход рассуждения: по нему подбирается вопрос для следующей стрелки.
-const CHAIN_RU = [
-  'Что происходит?',
-  'Почему так происходит?',
-  'Что это значит?',
-  'К чему это приводит?',
-  'Почему это важно?',
-  'Что именно?',
-  'Что с этим делать?',
-];
+
 const NODE_W = 160;
 const WIDE_TEXT = 60;
 const SHORT_TEXT = 14;
@@ -557,7 +334,8 @@ const STUB_TOP_LABEL = 44;
 const STUB_BOTTOM = 22;
 const STUB_BOTTOM_LABEL = 48;
 
-const emptyDoc = () => ({ version: 2, nextId: 1, nodes: [], edges: [] });
+// questions: свои вопросы этого дерева. В другие деревья они не попадают.
+const emptyDoc = () => ({ version: 2, nextId: 1, nodes: [], edges: [], questions: [] });
 const hasEdge = (doc, a, b) => doc.edges.some(e => e[0] === a && e[1] === b);
 const parentsOf = (doc, id) => doc.edges.filter(e => e[1] === id).map(e => e[0]);
 const childrenOf = (doc, id) => doc.edges.filter(e => e[0] === id).map(e => e[1]);
@@ -681,57 +459,66 @@ function setSide(doc, id, side) {
   });
 }
 
-const own = (object, key) => (Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined);
-
-function chainNext(prev) {
-  if (!prev) return CHAIN[0];
-  const at = CHAIN_RU.indexOf(canonQ(prev));
-  return at < 0 ? tr('Что это значит?') : CHAIN[Math.min(at + 1, CHAIN.length - 1)];
-}
-
-// Сначала то, что ты сам чаще ставишь после этого вопроса, при равенстве побеждает обычная цепочка.
-function rankQuestions(prev, stats, extra) {
-  const learned = own(stats, prev) || {};
-  const next = chainNext(prev);
-  const score = q => (own(learned, q) || 0) + (q === next ? 0.5 : 0);
-  return [...new Set([next, ...QUESTIONS, ...extra, ...Object.keys(learned)])]
-    .map((q, i) => [q, score(q), i])
-    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
-    .map(x => x[0]);
-}
-
-function recordTransition(stats, prev, q) {
-  if (!q || prev === '__proto__' || q === '__proto__') return;
-  if (!own(stats, prev)) stats[prev] = {};
-  stats[prev][q] = (own(stats[prev], q) || 0) + 1;
-}
-
-const questionChoices = (current, prev, stats, extra) => {
-  const ranked = rankQuestions(prev, stats, extra);
-  return current ? [current, ...ranked.filter(q => q !== current)] : ranked;
-};
-
-// ---------- Разбор: дебаты и жизненные решения ----------
-
-const GAIN_Q = 'Что получает?';
-const LOSE_Q = 'Что теряет?';
-const STANCE_Q = 'Что защищает?';
 const REPLY_Q = 'Чем ответить?';
-// Звенья аргумента по системе FRIC: ризонинг, пример, импакт, сравнение.
-const WHY_Q = 'Почему правда?';
-const EXAMPLE_Q = 'Например?';
-const IMPACT_Q = 'К чему ведёт?';
-const WEIGH_Q = 'Почему важнее?';
-const WHO_Q = 'Кого задевает сильнее?';
-const CRITERIA_RU = ['Вероятность', 'Масштаб', 'Критичность', 'Меньшинства', 'Необратимость'];
-const FRIC_LINKS_RU = [
-  { key: 'why', q: WHY_Q, ask: 'почему это правда?', hint: 'Цепочка от тезиса к результату, по одному звену. Сначала логика, пример будет на следующем шаге.' },
-  { key: 'example', q: EXAMPLE_Q, ask: 'какой пример?', hint: 'Случай из жизни, который подтверждает логику. Можно пропустить: нажми «Дальше».' },
-  { key: 'impact', q: IMPACT_Q, ask: 'к чему ведёт и для кого?', hint: 'Что меняется в жизни людей и для кого именно, особенно для уязвимых групп. Без преувеличений.' },
-  { key: 'weigh', q: WEIGH_Q, ask: 'почему это важнее?', hint: 'Почему это перевешивает соперника. Нажми критерий или напиши свой.', chips: CRITERIA_RU },
-];
-const FRIC_TEXT = 40;
 
+// Вопрос, который знает сам плагин, на любом из двух языков: такой не считается своим.
+const isBuiltIn = q => has(EN, q) || has(REV, q);
+const isQuick = q => QUESTIONS.some(x => sameQ(x, q));
+
+const questionList = doc => [...QUESTIONS, ...doc.questions];
+
+// Добавляет свой вопрос в дерево и возвращает его. Повтор и быстрый вопрос второй раз не появляются.
+function addQuestion(doc, text) {
+  const q = text.trim();
+  const same = questionList(doc).find(x => sameQ(x, q) || x.toLowerCase() === q.toLowerCase());
+  if (same) return same;
+  if (q) doc.questions.push(q);
+  return q;
+}
+
+// Следующий вопрос из списка, на который в этой ветке ещё нет ответа.
+// Ответ сопернику начинает новую мысль, поэтому выше него вопросы не считаются.
+function nextQuestion(doc, ids) {
+  const above = walk(doc, ids, (d, id) => (sameQ(blockOf(d, id).q, REPLY_Q) ? [] : parentsOf(d, id)));
+  const below = ids.flatMap(id => childrenOf(doc, id));
+  const used = new Set([...above, ...below].map(id => canonQ(blockOf(doc, id).q)));
+  return questionList(doc).find(q => !used.has(canonQ(q))) || '';
+}
+
+// Свои вопросы из файла. В файлах до версии 4 списка нет: он собирается по стрелкам.
+function parseQuestions(raw, doc) {
+  const own = Array.isArray(raw) ? raw : doc.nodes.filter(n => !n.h).map(n => n.q).filter(q => !isBuiltIn(q));
+  return [...new Set(own.filter(q => typeof q === 'string').map(q => q.trim()))].filter(q => q && !isQuick(q));
+}
+
+// ---------- План речи ----------
+
+const planPathFor = path => `${path.replace(/\.[^./]+$/, '')} — ${tr('план речи')}.md`;
+
+// Всё дерево списком: тезис заголовком, под ним вопросы и ответы.
+// Цепочка без развилок идёт ровным списком, отступ появляется только под развилкой.
+function speechPlan(doc, title) {
+  const lines = ['---', 'cssclasses: lt-speech', '---', tr('> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.', { title }), ''];
+  const seen = new Set();
+  const add = (id, depth, single) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const n = blockOf(doc, id);
+    const text = n.side === 'o' ? `${n.text} _(${tr('оппонент')})_` : n.text;
+    if (depth < 0) lines.push(`## ${text}`, '');
+    else lines.push(`${'\t'.repeat(depth)}- ${n.q ? `**${n.q}** ` : ''}${text}`);
+    const next = childrenOf(doc, id);
+    const only = next.length === 1;
+    next.forEach(c => add(c, single && only ? depth : depth + 1, only));
+    if (depth < 0) lines.push('');
+  };
+  doc.nodes.filter(n => !parentsOf(doc, n.id).length).forEach(n => add(n.id, -1, false));
+  return lines.join('\n');
+}
+
+// ---------- Тренажёр ----------
+
+const CRITERIA_RU = ['Вероятность', 'Масштаб', 'Критичность', 'Меньшинства', 'Необратимость'];
 // Позиции британского формата: два стола за Правительство и два за Оппозицию.
 const POSITIONS_RU = [
   ['og', 'ОП', 'Открывающее Правительство', 'Первый стол за'],
@@ -740,534 +527,10 @@ const POSITIONS_RU = [
   ['co', 'ЗО', 'Закрывающая Оппозиция', 'Второй стол против'],
 ];
 const validPos = pos => (POSITIONS.some(p => p[0] === pos) ? pos : '');
-const teamOf = pos => ({ og: 'gov', cg: 'gov', oo: 'opp', co: 'opp' })[validPos(pos)] || '';
 const isClosing = pos => pos === 'cg' || pos === 'co';
 const posInfo = pos => POSITIONS.find(p => p[0] === pos);
-
-// Типы резолюций парламентских дебатов. У каждого свои разделы между общими
-// и своя подсказка о том, что защищает Оппозиция.
-const MOTION_TYPES_RU = {
-  policy: {
-    name: 'Действие',
-    lead: 'ЭП запретит, введёт, ограничит',
-    line: 'Оставить всё как есть или предложить свой вариант вместо этой меры. Одной фразой.',
-    burden: ['Проблема есть, и мера решает её лучше, чем если оставить всё как есть.', 'Мера не сработает, навредит больше, чем поможет, или есть способ лучше.'],
-    sections: [
-      { key: 'mechanism', title: 'Механизм', q: 'Как это будет работать?', hint: 'Кто вводит меру, как именно, что будет за нарушение.' },
-    ],
-  },
-  regret: {
-    name: 'Сожаление',
-    lead: 'ЭП сожалеет о…',
-    line: 'Чем мир с этим явлением лучше, чем мир без него. Одной фразой.',
-    burden: ['Без этого явления мир был бы лучше.', 'С этим явлением мир лучше или хотя бы не хуже.'],
-    sections: [
-      { key: 'now', title: 'Сейчас', q: 'Что происходит сейчас?', hint: 'Опиши явление, о котором сожалеет палата, и к чему оно приводит.' },
-      { key: 'without', title: 'Мир без этого', q: 'Каким был бы мир без этого?', hint: 'Что было бы вместо этого явления. С этим миром сравнивают обе стороны.' },
-    ],
-  },
-  value: {
-    name: 'Оценка',
-    lead: 'ЭП считает, что…',
-    line: 'Какое утверждение Оппозиция защищает вместо этого. Одной фразой.',
-    burden: ['Утверждение верно по самому важному критерию.', 'Утверждение неверно, или важнее другое.'],
-    sections: [
-      { key: 'criterion', title: 'Критерий', q: 'По какому критерию судить?', hint: 'Что здесь важнее всего: свобода, безопасность, благополучие, справедливость.' },
-    ],
-  },
-  support: {
-    name: 'Поддержка',
-    lead: 'ЭП поддерживает, выступает против',
-    line: 'Почему это не стоит поддерживать и что стоит поддержать вместо этого. Одной фразой.',
-    burden: ['Это явление в целом приносит больше пользы, чем вреда.', 'Это явление приносит больше вреда, чем пользы.'],
-    sections: [
-      { key: 'what', title: 'Что поддерживаем', q: 'Как это выглядит в жизни?', hint: 'Кто и что делает, когда это явление есть. Конкретные примеры.' },
-      { key: 'effects', title: 'Последствия', q: 'К чему это приводит?', hint: 'Что меняется для людей, когда этого становится больше.' },
-    ],
-  },
-  prefer: {
-    name: 'Сравнение',
-    lead: 'ЭП предпочитает…',
-    line: 'Второй вариант из сравнения: чем именно он лучше. Одной фразой.',
-    burden: ['Первый вариант лучше по самому важному критерию.', 'Второй вариант лучше, или они равны.'],
-    sections: [
-      { key: 'options', title: 'Варианты', q: 'Что с чем сравниваем?', hint: 'Опиши оба варианта так, как они выглядят в жизни.' },
-      { key: 'criterion', title: 'Критерий', q: 'По какому критерию выбирать?', hint: 'Что здесь важнее всего: свобода, безопасность, благополучие, справедливость.' },
-    ],
-  },
-  actor: {
-    name: 'От лица участника',
-    lead: 'ЭП, будучи…',
-    line: 'Как этому участнику лучше поступить вместо того, что предлагает резолюция. Одной фразой.',
-    burden: ['Участнику выгоднее поступить так, как в резолюции.', 'Участнику выгоднее поступить иначе.'],
-    sections: [
-      { key: 'goals', title: 'Цели участника', q: 'Чего хочет этот участник?', hint: 'От чьего лица резолюция и что для него важнее всего.' },
-      { key: 'options', title: 'Варианты', q: 'Какие у него варианты?', hint: 'Что он может сделать вместо того, что предлагает резолюция.' },
-    ],
-  },
-};
-
-// Разбор темы для учёбы: понять, выучить, объяснить.
-const STUDY_TYPES_RU = {
-  topic: {
-    name: 'Разобрать тему',
-    lead: 'Понять, выучить, объяснить',
-    sections: [
-      { key: 'what', title: 'Что это', q: 'Что это такое?', hint: 'Своими словами, как объяснить другу.' },
-      { key: 'why', title: 'Зачем это', q: 'Почему это важно?', hint: 'Где это нужно: на экзамене, в работе, в жизни.' },
-      { key: 'parts', title: 'Как устроено', q: 'Из чего состоит?', hint: 'Главные части или шаги, по одному. Каждый можно развернуть плюсом под блоком.' },
-      { key: 'examples', title: 'Примеры', q: 'Например?', hint: 'Конкретный случай, задача или пример из жизни.' },
-      { key: 'links', title: 'Связи', q: 'С чем это связано?', hint: 'С какими темами, которые ты уже знаешь, это связано и чем отличается.' },
-      { key: 'gaps', title: 'Что непонятно', q: 'Что пока непонятно?', hint: 'Вопросы, на которые ещё нет ответа. Их стоит разобрать дальше или спросить.' },
-    ],
-  },
-};
-
-// Жизненные решения. Раздел с командой «opp» синий: это то, что говорит против.
-const LIFE_TYPES_RU = {
-  yesno: {
-    name: 'Делать или нет',
-    lead: 'Стоит ли…, идти ли…',
-    sections: [
-      { key: 'goal', title: 'Цель', q: 'Зачем мне это?', hint: 'Чего хочу добиться. Одной фразой.' },
-      { key: 'pro', title: 'За', q: 'Что я получу?', hint: 'По одной выгоде: деньги, время, здоровье, учёба, отношения.', team: 'gov' },
-      { key: 'con', title: 'Против', q: 'Что я потеряю?', hint: 'Чем придётся заплатить и что может пойти не так. По одному.', team: 'opp' },
-      { key: 'worst', title: 'Худший случай', q: 'Что самое плохое может случиться?', hint: 'И можно ли будет это исправить.' },
-      { key: 'decision', title: 'Решение', q: 'Что решаю?', hint: 'Да или нет, и первый шаг: что сделаю в ближайшие дни.' },
-    ],
-  },
-  choice: {
-    name: 'Выбор из вариантов',
-    lead: 'Это или то, какой взять',
-    sections: [
-      { key: 'criteria', title: 'Что важно', q: 'Что для меня важно?', hint: 'По одному: деньги, время, здоровье, учёба, спокойствие.' },
-      {
-        key: 'options',
-        title: 'Варианты',
-        q: 'Какие есть варианты?',
-        hint: 'По одному варианту. Потом спрошу плюсы и минусы каждого.',
-        each: [
-          { key: 'plus', q: 'Какие плюсы?', ask: 'какие плюсы?', hint: 'Чем этот вариант хорош для того, что тебе важно.', team: 'gov' },
-          { key: 'minus', q: 'Какие минусы?', ask: 'какие минусы?', hint: 'Чем этот вариант плох и чего он будет стоить.', team: 'opp' },
-        ],
-      },
-      { key: 'decision', title: 'Решение', q: 'Что выбираю?', hint: 'Какой вариант и почему. И первый шаг.' },
-    ],
-  },
-  problem: {
-    name: 'Решить проблему',
-    lead: 'Не получается…, как…',
-    sections: [
-      { key: 'what', title: 'Проблема', q: 'В чём именно проблема?', hint: 'Что происходит и чем это мешает. Конкретно, с примером.' },
-      { key: 'causes', title: 'Причины', q: 'Почему так происходит?', hint: 'По одной причине. На каждую можно спросить «почему» ещё раз плюсом под блоком.' },
-      { key: 'ways', title: 'Способы', q: 'Что можно сделать?', hint: 'Все способы подряд, даже странные. Выбирать будешь на следующем шаге.' },
-      { key: 'decision', title: 'Первый шаг', q: 'Что сделаю первым?', hint: 'Одно небольшое действие и когда именно.' },
-    ],
-  },
-};
-const kindOf = type => (own(LIFE_TYPES, type) ? 'life' : own(STUDY_TYPES, type) ? 'study' : 'debate');
-
-const SECTIONS_BEFORE_RU = [
-  { key: 'defs', title: 'Определения', q: 'Что значат слова?', prompt: 'Что значат ключевые слова резолюции?', hint: 'По одному слову. Например: «романтизация: показывать только хорошую сторону».' },
-  { key: 'burden', title: 'Бремя', q: 'Что доказать?' },
-  {
-    key: 'frame',
-    title: 'Фрейм',
-    q: 'В каком мире спор?',
-    prompt: 'Фрейм: что происходит сейчас и в чём проблема?',
-    hint: 'По одной мысли. Строй так, чтобы было выгодно твоей стороне, но честно: идеальный мир судья не примет.',
-    asks: [{ key: 'who', q: WHO_Q, prompt: 'Кого это задевает сильнее всего?', hint: 'Группы, для которых изменится больше всего: бедные, женщины, дети, меньшинства.' }],
-  },
-  {
-    key: 'actors',
-    title: 'Участники',
-    q: 'Кого это затрагивает?',
-    hint: 'По одному участнику. Например: матери, дети, государство.',
-    each: [
-      { key: 'gain', q: GAIN_Q, ask: 'что получает?', hint: 'Что этому участнику выгодно, если резолюция принята.', team: 'gov' },
-      { key: 'lose', q: LOSE_Q, ask: 'что теряет?', hint: 'Чем этот участник платит, если резолюция принята.', team: 'opp' },
-    ],
-  },
-];
-const SECTIONS_AFTER_RU = [
-  { key: 'gov', title: 'Правительство', q: 'Почему да?', team: 'gov' },
-  { key: 'opp', title: 'Оппозиция', q: 'Почему нет?', team: 'opp' },
-  {
-    key: 'ext',
-    title: 'Расширение',
-    q: 'Что нового?',
-    closing: true,
-    prompt: 'Расширение: что нового скажешь ты?',
-    hint: 'То, чего не скажет первый стол. Где искать: другой участник, другой мотив, долгий срок, уязвимая группа, принцип вместо практики.',
-  },
-  { key: 'clash', title: 'Столкновение', q: 'Где главный спор?', prompt: 'Где главное столкновение сторон?', hint: 'В чём стороны не согласны по сути. Обычно это и решает раунд.' },
-];
-
-// Вопрос и подсказка к аргументам стороны: свои, соперника или обе стороны без выбора.
-const OWN_HINT = 'По одному аргументу. Развить каждый можно потом плюсом под блоком.';
-const RIVAL_HINT = 'Аргументы соперника, по одному. Потом ответишь на каждый.';
-const ARGUMENT_TEXT_RU = {
-  gov: {
-    '': ['Аргументы Правительства: почему да?', OWN_HINT],
-    gov: ['Твои аргументы: почему да?', OWN_HINT],
-    opp: ['Что скажет Правительство: почему да?', RIVAL_HINT],
-  },
-  opp: {
-    '': ['Аргументы Оппозиции: почему нет?', OWN_HINT],
-    gov: ['Что скажет Оппозиция: почему нет?', RIVAL_HINT],
-    opp: ['Твои аргументы: почему нет?', OWN_HINT],
-  },
-};
-// У закрывающей команды раздел своей стороны хранит то, что скажет первый стол.
-const OPENING_TEXT_RU = ['Что скажет первый стол твоей стороны?', 'Аргументы, которые, скорее всего, возьмёт открывающая команда. Повторять их нельзя: твоё пойдёт в расширение.'];
-const TEAM_NAME_RU = { gov: 'Правительство', opp: 'Оппозиция' };
-const REPLY_PROMPT_TEXT = 60;
-
-const detectType = (kind, text) => {
-  if (kind === 'study') return 'topic';
-  return kind === 'life' ? detectLife(text) : detectMotion(text);
-};
-
-const sectionDefs = type => (kindOf(type) === 'debate' ? [...SECTIONS_BEFORE, ...MOTION_TYPES[type].sections, ...SECTIONS_AFTER] : TYPES[type].sections);
-
-const validSide = me => (me === 'gov' || me === 'opp' ? me : '');
-
-// Своя сторона жёлтая, соперник синий. Пока сторона не выбрана, своей считается Правительство.
-// У раздела без команды цвета нет: блок берёт его у родителя.
-const sideFor = (team, me) => (team ? ((team === 'opp') !== (me === 'opp') ? 'o' : '') : undefined);
-
-function detectMotion(text) {
-  const e = text.toLowerCase().trim();
-  if (/^(this house|th)\s*,?\s*(as|being)\s/.test(e)) return 'actor';
-  if (/^(this house\s+(would\s+)?regrets?|thr)\b/.test(e)) return 'regret';
-  if (/^(this house\s+(would\s+)?prefers?|thp)\b/.test(e)) return 'prefer';
-  if (/^(this house\s+(supports|opposes|welcomes|celebrates)|ths|tho)\b/.test(e)) return 'support';
-  if (/^(this house\s+(believes|thinks|values)|thbt)\b/.test(e)) return 'value';
-  if (/^(this house|thw|th)\b/.test(e)) return 'policy';
-  const t = text.toLowerCase().replace(/ё/g, 'е').trim().replace(/^эта палата/, 'эп');
-  if (/^эп\s*,?\s*(будучи|как|в роли|являясь|на месте)\s/.test(t)) return 'actor';
-  if (/^эп\s+(бы\s+)?сожалеет/.test(t)) return 'regret';
-  if (/^эп\s+(скорее|предпоч)/.test(t)) return 'prefer';
-  if (/^эп\s+(не\s+)?(поддерж|одобр|приветств|осужда|выступает|против)/.test(t)) return 'support';
-  if (/^эп\s+(не\s+)?(считает|верит|полагает|убежден|думает|уверен)/.test(t)) return 'value';
-  return 'policy';
-}
-
-function detectLife(text) {
-  const t = text.toLowerCase().replace(/ё/g, 'е').trim();
-  if (/\sor\s+(?!not\b)/.test(t)) return 'choice';
-  if (/^(how|why|what to do)\b|\b(can't|cannot|can not|keep failing|struggle)\b/.test(t)) return 'problem';
-  if (/^(which|where|who|what should i (choose|pick))\b/.test(t)) return 'choice';
-  if (/\sили\s+(?!нет|не\s)/.test(t)) return 'choice';
-  if (/^(как|почему|зачем|что делать|не)\s|\sне (получается|успеваю|могу|хватает)/.test(t)) return 'problem';
-  if (/^(какой|какую|какое|какие|куда|кого|где|что выбрать)\s/.test(t)) return 'choice';
-  return 'yesno';
-}
-
-// Резолюция начинается с «ЭП», жизненный вопрос кончается вопросительным знаком. Иначе по тексту не понять.
-function detectKind(text) {
-  const t = text.toLowerCase().trim();
-  if (/^(эп|эта палата)(?![а-яё])/.test(t)) return 'debate';
-  if (/^(this house|thw|thbt|thr|ths|thp|tho)\b|^th\s*,/.test(t)) return 'debate';
-  return /\?$/.test(t) ? 'life' : '';
-}
-
-// place: позиция в БП (og, oo, cg, co) или просто сторона (gov, opp), как в файлах 2.3.
-function buildSkeleton(doc, rootId, type, place) {
-  const debate = kindOf(type) === 'debate';
-  const pos = debate ? validPos(place) : '';
-  const mine = debate ? teamOf(pos) || validSide(place) : '';
-  const defs = sectionDefs(type);
-  const sections = {};
-  defs.forEach(s => {
-    if (s.closing && !isClosing(pos)) return;
-    const id = addBlock(doc, { parents: [rootId], text: s.title, q: s.q, side: sideFor(s.team, mine) });
-    blockOf(doc, id).h = true;
-    sections[s.key] = id;
-  });
-  doc.analysis = { type, root: rootId, sections, step: defs[0].key };
-  if (mine) doc.analysis.me = mine;
-  if (pos) doc.analysis.pos = pos;
-  return doc.analysis;
-}
-
-const answersOf = (doc, id, q = '') => (blockOf(doc, id) ? childrenOf(doc, id).filter(c => sameQ(blockOf(doc, c).q, q)) : []);
-
-// Свои аргументы, которые разбираются по звеньям FRIC. У закрывающей команды это расширение:
-// то, что в разделе стороны, скажет первый стол.
-function fricTargets(doc) {
-  const a = doc.analysis;
-  if (!a || kindOf(a.type) !== 'debate') return [];
-  const me = a.me || '';
-  const sides = isClosing(a.pos) ? [] : ['gov', 'opp'].filter(t => !me || t === me);
-  return [...sides.flatMap(t => answersOf(doc, a.sections[t])), ...answersOf(doc, a.sections.ext)];
-}
-
-const ricOf = (doc, id) => ({
-  r: answersOf(doc, id, WHY_Q).length > 0,
-  i: answersOf(doc, id, IMPACT_Q).length > 0,
-  c: answersOf(doc, id, WEIGH_Q).length > 0,
-});
-
-const fricSteps = (doc, id) => {
-  const quote = `«${shorten(blockOf(doc, id).text, FRIC_TEXT)}»`;
-  return FRIC_LINKS.map(l => {
-    const step = { key: `${l.key}:${id}`, parent: id, q: l.q, prompt: `${quote}: ${l.ask}`, hint: l.hint };
-    if (l.chips) step.chips = l.chips;
-    return step;
-  });
-};
-
-function burdenText(type, me) {
-  const [gov, opp] = MOTION_TYPES[type].burden;
-  if (me) return [tr('Бремя: что нужно доказать твоей стороне?'), me === 'gov' ? gov : opp];
-  return [tr('Бремя: что нужно доказать каждой стороне?'), tr('Правительству: {gov} Оппозиции: {opp}', { gov, opp })];
-}
-
-const stepAnswers = (doc, step) => childrenOf(doc, step.parent).filter(id => sameQ(blockOf(doc, id).q, step.q));
-
-const shorten = (text, max) => (text.length > max ? `${text.slice(0, max).trim()}…` : text);
-
-// Шаги пересчитываются по схеме: у каждого участника и варианта свои шаги,
-// на каждый аргумент другой стороны свой шаг ответа.
-function analysisSteps(doc) {
-  const a = doc.analysis;
-  if (!a) return [];
-  const me = a.me || '';
-  const debate = kindOf(a.type) === 'debate';
-  const closing = isClosing(a.pos);
-  const targets = new Set(fricTargets(doc));
-  const steps = [];
-  const args = { gov: [], opp: [] };
-  sectionDefs(a.type).forEach(s => {
-    const parent = a.sections[s.key];
-    if (!blockOf(doc, parent)) return;
-    const side = s.key === 'ext' ? '' : sideFor(s.team, me);
-    if (debate && s.key === 'opp') {
-      const prompt = me === 'opp' ? tr('Твоя линия: что защищает Оппозиция?') : tr('Линия Оппозиции: что она защищает?');
-      steps.push({ key: 'stance', parent, q: tr(STANCE_Q), prompt, hint: MOTION_TYPES[a.type].line, side });
-    }
-    let text = [s.prompt || s.q, s.hint];
-    if (debate && s.team) text = closing && s.team === me ? OPENING_TEXT : ARGUMENT_TEXT[s.team][me];
-    if (s.key === 'burden') text = burdenText(a.type, me);
-    const step = { key: s.key, parent, q: '', prompt: text[0], hint: text[1], side };
-    steps.push(step);
-    (s.asks || []).forEach(x => steps.push({ key: `${s.key}:${x.key}`, parent, q: x.q, prompt: x.prompt, hint: x.hint, side }));
-    if (debate && s.team) args[s.team] = stepAnswers(doc, step);
-    stepAnswers(doc, step).filter(id => targets.has(id)).forEach(id => steps.push(...fricSteps(doc, id)));
-    if (!s.each) return;
-    childrenOf(doc, parent).forEach(item => {
-      const name = blockOf(doc, item).text;
-      s.each.forEach(e => steps.push({ key: `${e.key}:${item}`, parent: item, q: e.q, prompt: `${name}: ${e.ask}`, hint: e.hint, side: sideFor(e.team, me) }));
-    });
-  });
-  if (!debate) return steps;
-  const replies = [];
-  const answer = (team, rival) => args[rival].forEach(id => {
-    const quote = `«${shorten(blockOf(doc, id).text, REPLY_PROMPT_TEXT)}»`;
-    replies.push({
-      key: `reply:${id}`,
-      parent: id,
-      q: tr(REPLY_Q),
-      prompt: me ? tr('Ответ на {quote}', { quote }) : tr('{team} отвечает на {quote}', { team: TEAM_NAME[team], quote }),
-      hint: me
-        ? tr('Почему это неверно, не так важно или даже помогает тебе. Можно несколько ответов.')
-        : tr('Почему это неверно, не так важно или даже помогает другой стороне. Можно несколько ответов.'),
-      side: sideFor(team, me),
-    });
-  });
-  if (me !== 'gov') answer('opp', 'gov');
-  if (me !== 'opp') answer('gov', 'opp');
-  const clash = steps.findIndex(s => s.key === 'clash');
-  steps.splice(clash < 0 ? steps.length : clash, 0, ...replies);
-  return steps;
-}
-
-// Смена стороны меняет местами жёлтое и синее во всём, что принадлежит сторонам:
-// в их аргументах с ответами и в выгодах и потерях участников.
-function setMySide(doc, me) {
-  const a = doc.analysis;
-  if (!a || kindOf(a.type) !== 'debate') return false;
-  const next = validSide(me);
-  const flip = (a.me === 'opp') !== (next === 'opp');
-  if (next) a.me = next;
-  else delete a.me;
-  if (a.pos && teamOf(a.pos) !== next) delete a.pos;
-  if (!flip) return false;
-  const roots = [a.sections.gov, a.sections.opp].filter(id => blockOf(doc, id));
-  if (blockOf(doc, a.sections.actors)) {
-    childrenOf(doc, a.sections.actors).forEach(actor => roots.push(...childrenOf(doc, actor)));
-  }
-  const teams = walk(doc, roots, childrenOf);
-  doc.nodes.forEach(n => {
-    if (!teams.has(n.id)) return;
-    if (n.side === 'o') delete n.side;
-    else n.side = 'o';
-  });
-  return true;
-}
-
-function parseAnalysis(raw, doc) {
-  if (!raw || typeof raw !== 'object' || !own(TYPES, raw.type) || !blockOf(doc, raw.root)) return null;
-  const sections = {};
-  sectionDefs(raw.type).forEach(s => {
-    const id = raw.sections && own(raw.sections, s.key);
-    if (typeof id === 'string' && blockOf(doc, id)) sections[s.key] = id;
-  });
-  const analysis = { type: raw.type, root: raw.root, sections, step: String(raw.step || '') };
-  if (kindOf(raw.type) === 'debate' && validSide(raw.me)) analysis.me = raw.me;
-  if (analysis.me && teamOf(raw.pos) === analysis.me) analysis.pos = raw.pos;
-  if (Number.isFinite(raw.t0)) analysis.t0 = raw.t0;
-  return analysis;
-}
-
-// Позиция в БП. Расширение появляется у закрывающей команды и остаётся своим при любой смене.
-function setPosition(doc, pos) {
-  const a = doc.analysis;
-  if (!a || kindOf(a.type) !== 'debate') return false;
-  const next = validPos(pos);
-  setMySide(doc, teamOf(next));
-  if (next) a.pos = next;
-  else delete a.pos;
-  if (isClosing(next) && !blockOf(doc, a.sections.ext)) {
-    const def = SECTIONS_AFTER.find(s => s.key === 'ext');
-    const id = addBlock(doc, { parents: [a.root], text: def.title, q: def.q, after: a.sections.opp });
-    blockOf(doc, id).h = true;
-    a.sections.ext = id;
-  }
-  return true;
-}
-
-// ---------- Таймер подготовки ----------
-
 const MINUTE = 60000;
 const PREP_MS = 15 * MINUTE;
-const PREP_HIDE_MS = 30 * MINUTE;
-const PREP_STAGES_RU = [['определениям, бремени и фрейму', 3], ['участникам', 3], ['аргументам', 7], ['ответам и столкновению', 2]];
-
-function prepStage(key) {
-  const head = key.split(':')[0];
-  if (['defs', 'burden', 'frame'].includes(head)) return 0;
-  if (['gov', 'opp', 'stance', 'ext', ...FRIC_LINKS.map(l => l.key)].includes(head)) return 2;
-  if (head === 'reply' || head === 'clash') return 3;
-  return 1;
-}
-
-// Сколько осталось из 15 минут и не застрял ли текущий шаг на этапе, время которого уже прошло.
-function prepStatus(key, elapsed) {
-  if (!(elapsed >= 0) || elapsed > PREP_HIDE_MS) return null;
-  let end = 0;
-  let due = PREP_STAGES.length - 1;
-  for (let i = 0; i < PREP_STAGES.length; i++) {
-    end += PREP_STAGES[i][1] * MINUTE;
-    if (elapsed < end) {
-      due = i;
-      break;
-    }
-  }
-  return {
-    left: Math.max(0, Math.ceil((PREP_MS - elapsed) / 1000)),
-    over: elapsed >= PREP_MS,
-    late: prepStage(key) < due,
-    label: tr('пора к {stage}', { stage: PREP_STAGES[due][0] }),
-  };
-}
-
-// ---------- План речи ----------
-
-const planPathFor = path => `${path.replace(/\.[^./]+$/, '')} — ${tr('план речи')}.md`;
-
-function speechPlan(doc, title) {
-  const a = doc.analysis;
-  const s = a.sections;
-  const text = id => blockOf(doc, id).text;
-  const texts = ids => ids.map(text);
-  const pos = posInfo(a.pos);
-  // Название заметки Obsidian и так показывает сверху, поэтому своего заголовка нет.
-  const lines = ['---', 'cssclasses: lt-speech', '---', tr('**Резолюция:** {text}', { text: text(a.root) }), ''];
-  lines.push(tr('**Позиция:** {pos}', { pos: pos ? `${pos[1]}, ${pos[2]}` : a.me ? TEAM_NAME[a.me] : tr('ещё не выбрана') }), '');
-  const burden = texts(answersOf(doc, s.burden));
-  if (burden.length) lines.push(tr('**Что доказываем:** {text}', { text: burden.join('; ') }), '');
-  lines.push(tr('> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.', { title }), '');
-  const teams = a.me ? [a.me] : ['gov', 'opp'];
-  teams.forEach(team => {
-    if (teams.length > 1) lines.push(team === 'opp' ? tr('# За Оппозицию (первый стол)') : tr('# За Правительство (первый стол)'), '');
-    lines.push(...teamPlan(doc, team, isClosing(a.pos)));
-  });
-  return lines.join('\n');
-}
-
-function argumentLines(doc, id, n) {
-  const list = q => answersOf(doc, id, q).map(c => blockOf(doc, c).text);
-  const row = (label, items, optional) => {
-    if (items.length) return [`- **${label}:** ${items.join('; ')}`];
-    return optional ? [] : [`- **${label}:** ${tr('_не заполнено_')}`];
-  };
-  return [
-    `### ${n}. ${blockOf(doc, id).text}`,
-    ...row(tr('Почему правда'), list(WHY_Q)),
-    ...row(tr('Пример'), list(EXAMPLE_Q), true),
-    ...row(tr('К чему ведёт'), list(IMPACT_Q)),
-    ...row(tr('Почему важнее'), list(WEIGH_Q)),
-    '',
-  ];
-}
-
-function teamPlan(doc, team, closing) {
-  const s = doc.analysis.sections;
-  const rival = team === 'gov' ? 'opp' : 'gov';
-  const text = id => blockOf(doc, id).text;
-  const texts = ids => ids.map(text);
-  const lines = [];
-  const list = (label, items) => {
-    if (items.length) lines.push(`**${label}**`, ...items.map(t => `- ${t}`), '');
-  };
-  const args = (ids, from) => ids.forEach((id, i) => lines.push(...argumentLines(doc, id, from + i + 1)));
-  const sideArgs = answersOf(doc, s[team]);
-  const replies = answersOf(doc, s[rival])
-    .filter(id => answersOf(doc, id, REPLY_Q).length)
-    .map(id => tr('На «{arg}»: {text}', { arg: text(id), text: texts(answersOf(doc, id, REPLY_Q)).join('; ') }));
-  const clash = texts(answersOf(doc, s.clash));
-  const frame = [...texts(answersOf(doc, s.frame)), ...texts(answersOf(doc, s.frame, WHO_Q)).map(t => tr('Сильнее всего задевает: {who}', { who: t }))];
-
-  if (closing) {
-    const ext = answersOf(doc, s.ext);
-    lines.push(tr('## Первый спикер'), '');
-    list(tr('Ответ соперникам'), replies);
-    list(tr('Первый стол уже скажет, не повторять'), texts(sideArgs));
-    lines.push(tr('**Расширение**'), '');
-    if (ext.length) args(ext, 0);
-    else lines.push(tr('_Расширения пока нет: добавь его в разборе._'), '');
-    lines.push(tr('## Второй спикер'), '');
-    list(tr('Главные споры'), clash);
-    list(tr('Сравнение'), [...ext, ...sideArgs].flatMap(id => texts(answersOf(doc, id, WEIGH_Q)).map(w => `${text(id)}: ${w}`)));
-    lines.push(tr('_Без новых аргументов. Покажи, почему ваша команда лучше трёх остальных._'), '');
-    return lines;
-  }
-
-  const first = sideArgs.slice(0, 2);
-  const rest = sideArgs.slice(2);
-  lines.push(tr('## Первый спикер'), '');
-  if (team === 'gov') {
-    list(tr('Определения'), texts(answersOf(doc, s.defs)));
-    list(tr('Фрейм'), frame);
-    list(tr('Механизм'), texts(answersOf(doc, s.mechanism)));
-  } else {
-    list(tr('Наша линия'), texts(answersOf(doc, s.opp, STANCE_Q)));
-    list(tr('Фрейм'), frame);
-    list(tr('Ответ Правительству'), replies);
-  }
-  if (first.length) lines.push(tr('**Аргументы:** {list}', { list: texts(first).map((t, i) => `${i + 1}) ${t}`).join('; ') }), '');
-  args(first, 0);
-  lines.push(tr('## Второй спикер'), '');
-  if (team === 'gov') list(tr('Ответ Оппозиции'), replies);
-  else list(tr('Ответ на новое от Правительства'), [tr('запиши во время раунда')]);
-  if (rest.length) args(rest, 2);
-  else lines.push(tr('_Новых аргументов нет: углуби первые через ещё одно «почему правда?» или импакт._'), '');
-  list(tr('Главный спор'), clash);
-  return lines;
-}
-
 // ---------- Тренажёр ----------
 
 // Резолюции для тренировки: разные типы и темы, понятные без подготовки.
@@ -1542,8 +805,9 @@ function parseDoc(text) {
   });
   const used = doc.nodes.map(n => Number(n.id.slice(1)) || 0);
   doc.nextId = Math.max(Number(raw.nextId) || 1, ...used.map(n => n + 1), 1);
-  const analysis = parseAnalysis(raw.analysis, doc);
-  if (analysis) doc.analysis = analysis;
+  doc.questions = parseQuestions(raw.questions, doc);
+  // Данные «Разбора» из версий 2 и 3 больше не нужны, но из файла не пропадают.
+  if (raw.analysis) doc.analysis = raw.analysis;
   return doc;
 }
 
@@ -1861,16 +1125,14 @@ const READABLE_ZOOM = 0.9;
 const MIN_FIT_ZOOM = 0.3;
 const SAVE_DELAY_MS = 250;
 
-const TIP_START_RU = 'Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам. Для решений, учёбы и дебатов есть «Разбор» внизу.';
+const TIP_START_RU = 'Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.';
 const TIP_SELECT_RU = 'Плюс снизу начинает следующий блок, плюс справа начинает блок рядом. Удержи блок, чтобы перенести его.';
 const HELP_LINES_RU = [
   'Нажми на блок: снизу и справа появятся плюсы, слева значок сворачивания ветки.',
   'Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.',
-  'Вопрос на стрелке подбирается сам и учится на твоих исправлениях. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.',
-  'Разбор: выбери «Решение», «Тему» или «Дебаты» и напиши свой вопрос, тему или резолюцию. Плагин построит каркас и спросит по шагам.',
-  'В дебатах выбери позицию (ОП, ОО, ЗП, ЗО): твоя сторона жёлтая, соперник синий, а на каждый его аргумент будет шаг «Чем ответить?». Наверху идёт таймер на 15 минут подготовки.',
-  'Каждый твой аргумент разбирается по FRIC: почему правда, пример, к чему ведёт, почему важнее. Буквы Р И С на блоке аргумента горят, когда звено заполнено. У ЗП и ЗО есть раздел «Расширение»: то новое, чего не скажет первый стол.',
-  'План речи в меню с тремя точками собирает дерево в заметку по спикерам. По ней удобно говорить с телефона.',
+  'Быстрых вопросов пять, и они подставляются по очереди: ответь на один и переходи к следующему. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.',
+  'Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.',
+  'План речи в меню с тремя точками собирает дерево в заметку списком: вопрос и ответ. По ней удобно говорить с телефона.',
   'Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».',
   'Повторное нажатие на выбранный блок открывает правку текста.',
   'Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.',
@@ -1880,9 +1142,6 @@ const HELP_LINES_RU = [
 
 const siblingQuestion = q => (canonQ(q) === 'Да' ? tr('Нет') : q);
 
-const KINDS_RU = [['life', 'Решение'], ['study', 'Тема'], ['debate', 'Дебаты']];
-// Выбор позиции в мастере: четыре стола БП и подготовка без позиции.
-const RIC_RU = [['r', 'Р', 'почему правда'], ['i', 'И', 'к чему ведёт'], ['c', 'С', 'почему важнее']];
 // Поля и рамка блока по горизонтали: столько ширины не достаётся тексту.
 const TEXT_INSET = 22;
 
@@ -1924,7 +1183,6 @@ class LogicTreeView extends TextFileView {
     this.panelOpen = false;
     this.panelList = [];
     this.stripList = [];
-    this.wiz = null;
     this.drag = null;
     this.history = [];
     this.anchor = null;
@@ -1968,7 +1226,6 @@ class LogicTreeView extends TextFileView {
       this.sel = null;
       this.history = [];
       this.mode = null;
-      this.wiz = null;
       this.panelOpen = false;
       this.marked.clear();
       this.closeEditor();
@@ -1979,11 +1236,6 @@ class LogicTreeView extends TextFileView {
     }
     if (this.sel && !this.node(this.sel)) this.sel = null;
     if (this.edit && this.edit.kind === 'node' && !this.node(this.edit.id)) this.closeEditor();
-    // Файл могли изменить снаружи: разбор без каркаса продолжать нельзя.
-    if (this.mode === 'wizard' && (this.wiz.stage === 'steps' || this.wiz.change) && !analysisSteps(this.doc).length) {
-      this.mode = null;
-      this.wiz = null;
-    }
     this.render();
     if (this.pendingFit && this.viewport.clientWidth) {
       this.pendingFit = false;
@@ -2052,7 +1304,7 @@ class LogicTreeView extends TextFileView {
     };
     this.ghost = el(this.viewport, 'div', 'lt-ghost');
     this.hint = el(this.viewport, 'div', 'lt-hint');
-    this.emptyEl = el(this.viewport, 'div', 'lt-empty', tr('Здесь пока пусто. Нажми «Тезис», чтобы начать схему, или значок со списком, чтобы разобрать решение, тему или резолюцию.'));
+    this.emptyEl = el(this.viewport, 'div', 'lt-empty', tr('Здесь пока пусто. Нажми «Тезис», чтобы начать схему.'));
     this.brokenEl = el(this.viewport, 'div', 'lt-empty lt-broken-note', tr('Этот файл не читается как дерево, поэтому плагин его не меняет. Открой его в другом приложении или верни прошлую версию через «Восстановление файлов» в настройках Obsidian.'));
     this.tip = el(this.viewport, 'div', 'lt-tip');
     this.tipText = el(this.tip, 'div', 'lt-tip-text');
@@ -2084,10 +1336,7 @@ class LogicTreeView extends TextFileView {
     });
     this.custom.addEventListener('change', () => this.applyCustom());
     this.stripBeside = button(this.strip, 'lt-btn lt-strip-beside', tr('Рядом'), () => this.onBeside());
-    this.stripAnalyze = button(this.strip, 'lt-btn lt-strip-analyze', tr('Разбор'), () => this.startAnalysis());
     this.buildPanel(root, keepFocus);
-    this.buildWizard(root, keepFocus);
-    this.registerInterval(window.setInterval(() => this.paintTimer(), 1000));
 
     const observer = new ResizeObserver(() => {
       if (!this.viewport.clientWidth) return;
@@ -2097,7 +1346,7 @@ class LogicTreeView extends TextFileView {
         this.fit(false);
       }
       if (this.edit) this.reveal(this.editTarget());
-      else if (this.mode === 'wizard' || this.mode === 'question') this.reveal(this.sel);
+      else if (this.mode === 'question') this.reveal(this.sel);
       else this.placeHandles();
     });
     observer.observe(this.viewport);
@@ -2188,73 +1437,37 @@ class LogicTreeView extends TextFileView {
     this.qpanel.hide();
     this.qpanel.addEventListener('mousedown', keepFocus);
     const head = el(this.qpanel, 'div', 'lt-qhead');
-    el(head, 'div', 'lt-qtitle', tr('Вопрос на стрелке'));
+    this.qtitle = el(head, 'div', 'lt-qtitle');
     button(head, 'lt-btn lt-qclose', tr('Закрыть'), () => this.closePanel(), 'x');
     this.qgrid = el(this.qpanel, 'div', 'lt-qgrid');
     const form = el(this.qpanel, 'form', 'lt-qfoot');
     this.qcustom = el(form, 'input', 'lt-qcustom');
     this.qcustom.type = 'text';
-    this.qcustom.placeholder = tr('Свой вопрос');
+    this.qcustom.placeholder = tr('Свой вопрос для этого дерева');
     this.qcustom.setAttribute('enterkeyhint', 'done');
+    this.qcustom.setAttribute('autocapitalize', 'sentences');
+    this.qcustom.addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.closePanel();
+    });
+    const add = button(form, 'lt-btn lt-qadd', tr('Добавить вопрос'), () => {}, 'plus');
+    add.type = 'submit';
     this.qnone = button(form, 'lt-btn lt-qnone', tr('Без вопроса'), () => this.pickQuestion(''));
     this.qnone.type = 'button';
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const q = this.qcustom.value.trim();
-      if (q) this.pickQuestion(q);
-    });
-  }
-
-  buildWizard(root, keepFocus) {
-    const w = el(root, 'div', 'lt-wizard');
-    this.wizEl = w;
-    w.hide();
-    w.addEventListener('mousedown', keepFocus);
-    const head = el(w, 'div', 'lt-wiz-head');
-    this.wizBack = button(head, 'lt-btn lt-wiz-back', tr('Предыдущий шаг'), () => this.wizardBack(), 'arrow-left');
-    this.wizCount = el(head, 'div', 'lt-wiz-count');
-    this.wizSide = el(head, 'button', 'lt-wiz-side');
-    this.wizSide.type = 'button';
-    this.wizSideName = el(this.wizSide, 'span', 'lt-wiz-side-name');
-    setIcon(el(this.wizSide, 'span', 'lt-wiz-side-icon'), 'chevrons-up-down');
-    this.wizSide.addEventListener('click', () => this.openSide());
-    this.wizTimer = el(head, 'div', 'lt-wiz-timer');
-    this.wizTimer.setAttribute('role', 'timer');
-    el(head, 'div', 'lt-wiz-gap');
-    // Счётчик виден в подсказке поля ввода, а эта строка читается программами экранного доступа.
-    this.wizAdded = el(head, 'div', 'lt-wiz-added');
-    this.wizAdded.setAttribute('aria-live', 'polite');
-    this.wizUndo = button(head, 'lt-btn lt-wiz-undo', tr('Отменить последнее'), () => this.undo(), 'undo-2');
-    button(head, 'lt-btn lt-wiz-close', tr('Закрыть разбор'), () => this.closeWizard(), 'x');
-    this.wizKinds = el(w, 'div', 'lt-wiz-kinds');
-    this.wizKinds.setAttribute('role', 'group');
-    this.wizKinds.setAttribute('aria-label', tr('Что разбираем'));
-    this.kindButtons = KINDS.map(([kind, label]) => {
-      const b = el(this.wizKinds, 'button', 'lt-wiz-kind', label);
-      b.type = 'button';
-      b.dataset.kind = kind;
-      b.addEventListener('click', () => this.setKind(kind));
-      return b;
-    });
-    this.wizPace = el(w, 'div', 'lt-wiz-pace');
-    this.wizPrompt = el(w, 'div', 'lt-wiz-prompt');
-    this.wizHint = el(w, 'div', 'lt-wiz-hint');
-    this.wizTypes = el(w, 'div', 'lt-wiz-types');
-    this.wizChips = el(w, 'div', 'lt-wiz-chips');
-    this.wizChips.setAttribute('role', 'group');
-    this.wizChips.setAttribute('aria-label', tr('Критерии сравнения'));
-    const form = el(w, 'form', 'lt-wiz-form');
-    this.wizInput = el(form, 'input', 'lt-wiz-input');
-    this.wizInput.type = 'text';
-    this.wizInput.setAttribute('enterkeyhint', 'done');
-    this.wizInput.setAttribute('autocapitalize', 'sentences');
-    this.wizAdd = button(form, 'lt-btn lt-wiz-add', tr('Добавить блок'), () => {}, 'plus');
-    this.wizAdd.type = 'submit';
-    this.wizNext = button(form, 'lt-btn lt-primary lt-wiz-next', tr('Дальше'), () => this.wizardNext());
-    this.wizNext.type = 'button';
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      this.wizardSubmit();
+      const text = this.qcustom.value.trim();
+      if (!text) return;
+      const q = this.ownQuestion(text);
+      if (!this.listingQuestions()) {
+        this.pickQuestion(q);
+        return;
+      }
+      this.qcustom.value = '';
+      this.paint();
+      this.qcustom.focus({ preventScroll: true });
     });
   }
 
@@ -2280,8 +1493,8 @@ class LogicTreeView extends TextFileView {
       return false;
     });
     this.scope.register([], 'Escape', () => {
-      if (typing() || !this.mode || this.mode === 'wizard') return true;
-      if (this.mode === 'question') this.closePanel();
+      if (typing() || !this.mode) return true;
+      if (this.mode === 'question' || this.mode === 'questions') this.closePanel();
       else this.setMode(null);
       return false;
     });
@@ -2416,7 +1629,7 @@ class LogicTreeView extends TextFileView {
   bottomReserve() {
     const box = this.viewport.getBoundingClientRect();
     let top = box.bottom;
-    [this.strip, this.dock, this.pill, this.qpanel, this.wizEl, activeDocument.querySelector('.mobile-navbar')].forEach(x => {
+    [this.strip, this.dock, this.pill, this.qpanel, activeDocument.querySelector('.mobile-navbar')].forEach(x => {
       if (!x) return;
       const style = getComputedStyle(x);
       if (style.display === 'none' || style.opacity === '0') return;
@@ -2472,7 +1685,7 @@ class LogicTreeView extends TextFileView {
     this.view.y = (this.viewport.clientHeight - this.bottomReserve()) * 0.45 - (p.y + p.h / 2);
   }
 
-  // Показывает блок крупно: для шагов разбора и выбора вопроса.
+  // Показывает блок крупно: для выбора вопроса.
   focusOn(id) {
     const p = id && this.geom && this.geom.pos[id];
     if (!p) return;
@@ -2559,7 +1772,6 @@ class LogicTreeView extends TextFileView {
     const heights = {};
     const widths = {};
     const hasParent = new Set(this.doc.edges.map(e => e[1]));
-    const ric = new Map(fricTargets(this.doc).map(id => [id, ricOf(this.doc, id)]));
     const family = getComputedStyle(this.contentEl).fontFamily || 'sans-serif';
     if (family !== this.fontFamily) {
       this.fontFamily = family;
@@ -2592,7 +1804,6 @@ class LogicTreeView extends TextFileView {
       b.classList.toggle('lt-opp', n.side === 'o');
       b.classList.toggle('lt-head', n.h === true);
       this.syncCount(b, n.collapsed ? hiddenCount(this.doc, n.id, visible) : 0);
-      this.syncRic(b, ric.get(n.id));
       heights[n.id] = editing ? this.editorH : b.offsetHeight;
     });
     this.boxes.forEach((b, id) => {
@@ -2644,24 +1855,6 @@ class LogicTreeView extends TextFileView {
     return size;
   }
 
-  // Буквы Р И С на своём аргументе: какие звенья FRIC уже есть под ним.
-  syncRic(box, ric) {
-    let badge = box.querySelector('.lt-ric');
-    if (!ric) {
-      if (badge) badge.remove();
-      return;
-    }
-    if (!badge) {
-      badge = el(box, 'span', 'lt-ric');
-      badge.setAttribute('role', 'img');
-      RIC.forEach(([, letter]) => el(badge, 'span', 'lt-ric-letter', letter));
-    }
-    RIC.forEach(([key], i) => badge.children[i].classList.toggle('is-on', ric[key]));
-    const missing = RIC.filter(([key]) => !ric[key]).map(r => r[2]);
-    badge.title = missing.length ? tr('Не хватает: {list}', { list: missing.join(', ') }) : tr('Все звенья FRIC на месте');
-    badge.setAttribute('aria-label', badge.title);
-  }
-
   syncCount(box, hidden) {
     let count = box.querySelector('.lt-count');
     if (!hidden) {
@@ -2692,7 +1885,7 @@ class LogicTreeView extends TextFileView {
   }
 
   focusSet() {
-    if (!this.plugin.data.focus || (this.mode && this.mode !== 'wizard')) return null;
+    if (!this.plugin.data.focus || this.mode) return null;
     if (this.edit && this.edit.kind === 'draft') {
       const set = focusIds(this.doc, this.edit.parents);
       set.add(DRAFT);
@@ -2748,21 +1941,19 @@ class LogicTreeView extends TextFileView {
   paintControls() {
     const broken = this.broken !== null;
     const asking = this.mode === 'question';
-    const showWizard = !broken && this.mode === 'wizard';
-    const showPanel = !broken && (asking || (this.panelOpen && Boolean(this.edit)));
+    const listing = this.mode === 'questions';
+    const showPanel = !broken && (asking || listing || (this.panelOpen && Boolean(this.edit)));
     const showStrip = !broken && Boolean(this.edit);
-    const showDock = !broken && !showStrip && !showWizard && !asking && Boolean(this.sel || this.mode);
-    const showPill = !broken && !showStrip && !showDock && !showWizard && !asking;
+    const showDock = !broken && !showStrip && !asking && !listing && Boolean(this.sel || this.mode);
+    const showPill = !broken && !showStrip && !showDock && !asking && !listing;
     this.strip.setCssProps({ 'display': showStrip ? '' : 'none' });
     this.dock.setCssProps({ 'display': showDock ? '' : 'none' });
     this.pill.setCssProps({ 'display': showPill ? '' : 'none' });
     this.qpanel.setCssProps({ 'display': showPanel ? '' : 'none' });
-    this.wizEl.setCssProps({ 'display': showWizard ? '' : 'none' });
     if (showStrip) this.renderStrip();
     if (showDock) this.renderDock();
     if (showPill) this.renderPill();
     if (showPanel) this.renderPanel();
-    if (showWizard) this.renderWizard();
   }
 
   paintMessages() {
@@ -2811,7 +2002,7 @@ class LogicTreeView extends TextFileView {
     focus.setAttribute('aria-pressed', String(Boolean(this.plugin.data.focus)));
     const fit = button(this.pill, 'lt-btn', tr('Вся схема'), () => this.fit(true), 'maximize');
     fit.disabled = !this.doc.nodes.length;
-    button(this.pill, 'lt-btn', tr('Разбор'), () => this.startAnalysis(), 'list-checks');
+    button(this.pill, 'lt-btn lt-pill-questions', tr('Вопросы этого дерева'), () => this.openQuestions(), 'list-plus');
     const add = el(this.pill, 'button', 'lt-btn lt-primary lt-add');
     setIcon(el(add, 'span', 'lt-add-icon'), 'plus');
     el(add, 'span', '', tr('Тезис|кнопка'));
@@ -2855,8 +2046,7 @@ class LogicTreeView extends TextFileView {
     this.stripSide.textContent = opp ? tr('Оппонент') : tr('Моя сторона');
     this.stripSide.setAttribute('aria-label', opp ? tr('Сейчас блок оппонента, сделать своим') : tr('Сейчас мой блок, сделать блоком оппонента'));
     this.stripBeside.setCssProps({ 'display': isDraft && !this.customOpen && !firstBlock ? '' : 'none' });
-    this.stripAnalyze.setCssProps({ 'display': firstBlock ? '' : 'none' });
-    this.stripAll.setCssProps({ 'display': canAsk && !this.customOpen ? '' : 'none' });
+    this.stripAll.setCssProps({ 'display': this.customOpen ? 'none' : '' });
     this.custom.setCssProps({ 'display': this.customOpen ? '' : 'none' });
     this.chips.setCssProps({ 'display': canAsk && !this.customOpen ? '' : 'none' });
     this.stripList = [];
@@ -2870,7 +2060,7 @@ class LogicTreeView extends TextFileView {
       this.chips.textContent = '';
       this.chips.scrollLeft = 0;
       list.forEach((q, i) => {
-        const c = button(this.chips, 'lt-chip', q, () => this.setQuestion(this.currentQuestion() === q ? '' : q));
+        const c = button(this.chips, 'lt-chip', q, () => this.setQuestion(sameQ(this.currentQuestion(), q) ? '' : q));
         c.dataset.q = q;
         if (i < 9) {
           c.dataset.n = String(i + 1);
@@ -2880,23 +2070,41 @@ class LogicTreeView extends TextFileView {
       button(this.chips, 'lt-chip', tr('Свой…'), () => this.openCustom());
     }
     this.chips.querySelectorAll('.lt-chip').forEach(c => {
-      c.classList.toggle('is-on', Boolean(c.dataset.q) && c.dataset.q === current);
+      const on = Boolean(c.dataset.q && current) && sameQ(c.dataset.q, current);
+      if (on && !c.classList.contains('is-on')) {
+        // Порядок вопросов постоянный, поэтому строка сама доезжает до выбранного.
+        this.chips.scrollLeft += c.getBoundingClientRect().left - this.chips.getBoundingClientRect().left;
+      }
+      c.classList.toggle('is-on', on);
     });
   }
 
+  // Быстрые вопросы, за ними свои. Старый вопрос со стрелки виден последним, пока он на ней стоит.
   choices() {
-    return questionChoices(this.currentQuestion(), this.previousQuestion(), this.plugin.data.stats, this.customQuestions());
+    const list = questionList(this.doc);
+    const current = this.currentQuestion();
+    return current && !list.some(q => sameQ(q, current)) ? [...list, current] : list;
+  }
+
+  // Стрелки ещё нет: панель не выбирает вопрос, а только показывает и пополняет список дерева.
+  listingQuestions() {
+    return this.mode === 'questions' || (Boolean(this.edit) && !this.editHasParents());
   }
 
   renderPanel() {
-    const current = this.currentQuestion();
-    this.panelList = this.choices();
+    const listing = this.listingQuestions();
+    const current = listing ? '' : this.currentQuestion();
+    this.panelList = listing ? questionList(this.doc) : this.choices();
+    this.qtitle.textContent = listing ? tr('Вопросы этого дерева') : tr('Вопрос на стрелке');
     this.qgrid.textContent = '';
     this.panelList.forEach((q, i) => {
-      const b = button(this.qgrid, 'lt-qbtn', q, () => this.pickQuestion(q));
+      const mine = this.doc.questions.includes(q);
+      const row = el(this.qgrid, 'div', `lt-qrow${mine ? ' is-mine' : ''}`);
+      const b = listing ? el(row, 'div', 'lt-qbtn lt-qfixed', q) : button(row, 'lt-qbtn', q, () => this.pickQuestion(q));
       b.dataset.q = q;
       if (i < 9) b.dataset.n = String(i + 1);
-      b.classList.toggle('is-on', q === current);
+      b.classList.toggle('is-on', Boolean(current) && sameQ(q, current));
+      if (mine) button(row, 'lt-btn lt-qdel', tr('Убрать вопрос «{q}»', { q }), () => this.dropQuestion(q), 'x');
     });
     this.qnone.setCssProps({ 'display': current ? '' : 'none' });
   }
@@ -2921,15 +2129,6 @@ class LogicTreeView extends TextFileView {
     else if (this.edit) [parent] = parentsOf(this.doc, this.edit.id);
     const n = parent ? this.node(parent) : null;
     return n ? n.q : '';
-  }
-
-  customQuestions() {
-    return [...new Set(this.doc.nodes.map(n => n.q).filter(q => q && !QUESTIONS.includes(q)))];
-  }
-
-  suggest(id) {
-    const n = this.node(id);
-    return rankQuestions(n ? n.q : '', this.plugin.data.stats, this.customQuestions())[0];
   }
 
   // ---------- Сохранение и отмена ----------
@@ -2959,15 +2158,11 @@ class LogicTreeView extends TextFileView {
   undo() {
     const last = this.history.pop();
     if (!last) return;
-    this.doc = JSON.parse(last.doc);
+    // Список своих вопросов отмена не трогает: она возвращает только блоки.
+    const { questions } = this.doc;
+    this.doc = { ...JSON.parse(last.doc), questions };
     this.sel = last.sel;
-    // Разбор остаётся открытым, пока отмена не убрала сам каркас.
-    if (this.mode === 'wizard' && this.doc.analysis && this.wiz.stage === 'steps') {
-      this.doc.analysis.step = this.wiz.key;
-    } else {
-      this.mode = null;
-      this.wiz = null;
-    }
+    this.mode = null;
     this.panelOpen = false;
     this.marked.clear();
     this.anchor = this.sel;
@@ -3040,12 +2235,8 @@ class LogicTreeView extends TextFileView {
   commitDraft() {
     const { parents, q, side, after } = this.edit;
     const text = this.editor.value.trim();
-    const parent = parents.length ? this.node(parents[0]) : null;
     this.remember();
     const id = addBlock(this.doc, { parents, text, q, side, after });
-    // Ответ сопернику ставится кнопкой, а не выбором вопроса: подбор вопросов на нём не учится.
-    if (parents.length && q !== REPLY_Q) recordTransition(this.plugin.data.stats, parent ? parent.q : '', q);
-    this.plugin.savePrefs();
     this.markTip('start');
     this.sel = id;
     this.scheduleSave();
@@ -3089,7 +2280,7 @@ class LogicTreeView extends TextFileView {
     }
     const { side } = this.edit;
     const id = this.commitDraft();
-    this.beginDraft({ parents: [id], q: this.suggest(id), side });
+    this.beginDraft({ parents: [id], q: nextQuestion(this.doc, [id]), side });
   }
 
   onBeside() {
@@ -3111,7 +2302,7 @@ class LogicTreeView extends TextFileView {
     if (!n) return;
     this.markTip('select');
     if (n.collapsed) delete n.collapsed;
-    this.beginDraft({ parents: [n.id], q: this.suggest(n.id), side: n.side || '' });
+    this.beginDraft({ parents: [n.id], q: nextQuestion(this.doc, [n.id]), side: n.side || '' });
   }
 
   // Ответ на блок: новый блок под ним цветом другой стороны.
@@ -3119,7 +2310,7 @@ class LogicTreeView extends TextFileView {
     const n = this.node(this.sel);
     if (!n || n.h) return;
     if (n.collapsed) delete n.collapsed;
-    this.beginDraft({ parents: [n.id], q: REPLY_Q, side: n.side === 'o' ? '' : 'o' });
+    this.beginDraft({ parents: [n.id], q: tr(REPLY_Q), side: n.side === 'o' ? '' : 'o' });
   }
 
   onHandleBeside() {
@@ -3148,6 +2339,34 @@ class LogicTreeView extends TextFileView {
     this.reveal(ids[0]);
   }
 
+  // Список вопросов дерева без привязки к стрелке: можно заранее записать свои.
+  openQuestions() {
+    if (this.edit) {
+      this.openPanel();
+      return;
+    }
+    this.qcustom.value = '';
+    this.sel = null;
+    this.mode = 'questions';
+    this.paint();
+    this.qcustom.focus({ preventScroll: true });
+  }
+
+  // Свой вопрос остаётся в этом дереве, даже если его потом снимут со стрелки.
+  ownQuestion(text) {
+    const q = addQuestion(this.doc, text);
+    this.scheduleSave();
+    return q;
+  }
+
+  // Убирает вопрос из списка. На стрелках, где он уже стоит, он остаётся.
+  dropQuestion(q) {
+    this.doc.questions = this.doc.questions.filter(x => x !== q);
+    if (this.edit && this.edit.kind === 'draft' && this.edit.q === q) this.edit.q = nextQuestion(this.doc, this.edit.parents);
+    this.scheduleSave();
+    this.render();
+  }
+
   // Панель во время ввода: клавиатура остаётся открытой.
   openPanel() {
     this.panelOpen = true;
@@ -3159,7 +2378,8 @@ class LogicTreeView extends TextFileView {
   closePanel() {
     this.panelOpen = false;
     this.questionIds = [];
-    if (this.mode === 'question') this.mode = null;
+    if (this.mode === 'question' || this.mode === 'questions') this.mode = null;
+    this.qcustom.blur();
     this.paint();
     if (this.edit) this.editor.focus({ preventScroll: true });
   }
@@ -3192,386 +2412,12 @@ class LogicTreeView extends TextFileView {
     this.render();
   }
 
-  // ---------- Разбор: дебаты и жизненные решения ----------
-
-  newWizard(stage, root, text) {
-    const saved = ['life', 'study', 'debate'].includes(this.plugin.data.kind) ? this.plugin.data.kind : 'life';
-    const kind = detectKind(text) || saved;
-    return { stage, root, text, kind, type: detectType(kind, text), pos: '' };
-  }
-
-  startAnalysis() {
-    let typed = '';
-    if (this.edit) {
-      const firstBlock = this.edit.kind === 'draft' && !this.edit.parents.length && !this.doc.nodes.length;
-      if (firstBlock) {
-        typed = this.editor.value.trim();
-        this.closeEditor();
-      } else {
-        this.finishEdit();
-      }
-    }
-    this.panelOpen = false;
-    this.questionIds = [];
-    this.marked.clear();
-    if (this.doc.analysis && !analysisSteps(this.doc).length) delete this.doc.analysis;
-    if (this.doc.analysis) {
-      this.wiz = { stage: 'steps', key: this.doc.analysis.step };
-    } else if (this.doc.nodes.length) {
-      const up = this.sel ? [...walk(this.doc, [this.sel], parentsOf)] : this.doc.nodes.map(n => n.id);
-      const root = up.find(id => !parentsOf(this.doc, id).length);
-      this.wiz = this.newWizard('type', root, this.node(root).text);
-    } else if (typed) {
-      this.wiz = this.newWizard('type', null, typed);
-    } else {
-      this.wiz = this.newWizard('motion', null, '');
-    }
-    this.mode = 'wizard';
-    this.wizInput.value = '';
-    this.showStep();
-    // После открытия файла Obsidian сам переводит фокус на вкладку, поэтому фокус ставится дважды.
-    window.setTimeout(() => this.focusWizard(), 200);
-  }
-
-  focusWizard() {
-    if (this.mode !== 'wizard') return;
-    const { stage } = this.wiz;
-    if (stage === 'motion' || stage === 'steps') this.wizInput.focus({ preventScroll: true });
-  }
-
-  currentStep() {
-    const steps = analysisSteps(this.doc);
-    const index = Math.max(0, steps.findIndex(s => s.key === this.wiz.key));
-    return { steps, index, step: steps[index] };
-  }
-
-  showStep() {
-    if (this.wiz.stage === 'steps') {
-      const { step } = this.currentStep();
-      this.wiz.key = step.key;
-      this.doc.analysis.step = step.key;
-      this.sel = step.parent;
-    }
-    this.render();
-    if (this.wiz.stage === 'steps') this.focusOn(this.sel);
-    this.focusWizard();
-  }
-
-  // Вкладки «Дебаты» и «Жизнь»: пока каркас не построен, вид разбора можно сменить.
-  setKind(kind) {
-    const w = this.wiz;
-    if (!w || (w.stage !== 'motion' && w.stage !== 'type') || w.kind === kind) return;
-    w.kind = kind;
-    w.type = detectType(kind, w.stage === 'motion' ? this.wizInput.value : w.text);
-    this.paint();
-    this.focusWizard();
-  }
-
-  wizChoice(key, name, lead, on, onClick) {
-    const b = el(this.wizTypes, 'button', `lt-wiz-type${on ? ' is-on' : ''}`);
-    b.dataset.type = key;
-    el(b, 'span', 'lt-wiz-type-name', name);
-    el(b, 'span', 'lt-wiz-type-lead', lead);
-    b.addEventListener('click', onClick);
-  }
-
-  renderWizard() {
-    const w = this.wiz;
-    const picking = w.stage === 'type' || w.stage === 'side';
-    const kinds = w.stage === 'motion' || w.stage === 'type';
-    let count = tr('Разбор');
-    let added = '';
-    let next = tr('Дальше');
-    let side = '';
-    let sideLabel = '';
-    let chips = null;
-    this.wizTypes.textContent = '';
-    this.wizTypes.setCssProps({ 'display': picking ? '' : 'none' });
-    this.wizInput.setCssProps({ 'display': picking ? 'none' : '' });
-    this.wizAdd.setCssProps({ 'display': w.stage === 'steps' ? '' : 'none' });
-    this.wizKinds.setCssProps({ 'display': kinds ? '' : 'none' });
-    this.kindButtons.forEach(b => {
-      const on = b.dataset.kind === w.kind;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    this.wizUndo.disabled = !this.history.length;
-    if (w.stage === 'motion') {
-      const [prompt, hint, placeholder] = {
-        life: [tr('Какой вопрос решаешь?'), tr('Напиши его целиком. Например: Переводиться ли в другой вуз?'), tr('Стоит ли…')],
-        study: [tr('Какую тему разбираешь?'), tr('Напиши её коротко. Например: Цикл Кребса.'), tr('Тема…')],
-        debate: [tr('Какая резолюция?'), tr('Напиши её целиком. Например: ЭП сожалеет о романтизации материнства.'), tr('ЭП…')],
-      }[w.kind];
-      this.wizPrompt.textContent = tr(prompt);
-      this.wizHint.textContent = tr(hint);
-      this.wizInput.placeholder = tr(placeholder);
-      this.wizBack.disabled = true;
-    } else if (w.stage === 'type') {
-      const life = w.kind === 'life';
-      const types = life ? LIFE_TYPES : MOTION_TYPES;
-      this.wizPrompt.textContent = life ? tr('Какое это решение?') : tr('Какой это тип резолюции?');
-      this.wizHint.textContent = tr('Похоже на «{name}». Если это не так, нажми другой вариант.', { name: types[w.type].name });
-      this.wizBack.disabled = Boolean(w.root);
-      Object.entries(types).forEach(([key, t]) => this.wizChoice(key, t.name, t.lead, key === w.type, () => {
-        w.type = key;
-        this.commitType();
-      }));
-    } else if (w.stage === 'side') {
-      this.wizPrompt.textContent = tr('Какая у тебя позиция?');
-      this.wizHint.textContent = tr('Твоя сторона будет жёлтой, соперник синим. У второго стола появится расширение. Позицию можно сменить в любой момент.');
-      this.wizBack.disabled = false;
-      POSITION_CHOICES.forEach(([key, name, lead]) => this.wizChoice(key || 'none', name, lead, key === w.pos, () => {
-        w.pos = key;
-        this.commitSide();
-      }));
-    } else {
-      const a = this.doc.analysis;
-      const { steps, index, step } = this.currentStep();
-      const answers = stepAnswers(this.doc, step).length;
-      const debate = kindOf(a.type) === 'debate';
-      count = tr('Шаг {n} из {total}', { n: index + 1, total: steps.length }) + (debate ? '' : ` · ${TYPES[a.type].name}`);
-      if (debate) {
-        const pos = posInfo(a.pos);
-        // Без позиции надпись короткая: рядом таймер, и номер шага иначе не помещается на телефоне.
-        side = pos ? pos[1] : a.me ? TEAM_NAME[a.me] : tr('Обе');
-        sideLabel = pos ? pos[2] : a.me ? side : tr('обе стороны');
-      }
-      chips = step.chips || null;
-      this.wizPrompt.textContent = step.prompt;
-      this.wizHint.textContent = step.hint;
-      this.wizInput.placeholder = answers ? tr('Добавлено: {n}. Ещё один?', { n: answers }) : tr('Ответ станет блоком');
-      this.wizBack.disabled = index === 0;
-      if (answers) added = tr('Добавлено: {n}', { n: answers });
-      if (index === steps.length - 1) next = tr('Готово');
-    }
-    this.wizCount.textContent = count;
-    this.wizAdded.textContent = added;
-    this.wizNext.textContent = next;
-    this.wizSide.setCssProps({ 'display': side ? '' : 'none' });
-    this.wizSideName.textContent = side;
-    this.wizSide.setAttribute('aria-label', tr('Твоя позиция: {side}. Сменить', { side: sideLabel }));
-    this.wizChips.textContent = '';
-    this.wizChips.setCssProps({ 'display': chips ? '' : 'none' });
-    (chips || []).forEach(c => {
-      const b = el(this.wizChips, 'button', 'lt-wiz-chip', c);
-      b.type = 'button';
-      b.addEventListener('click', () => this.useChip(c));
-    });
-    this.paintTimer();
-  }
-
-  // Критерий сравнения начинает ответ: «Масштаб: …», дальше дописываешь сам.
-  useChip(chip) {
-    const input = this.wizInput;
-    // Заменяется только критерий, нажатый раньше, а свой текст с двоеточием остаётся.
-    const prev = CRITERIA.find(c => input.value.startsWith(`${c}:`));
-    const rest = prev ? input.value.slice(prev.length + 1).trimStart() : input.value;
-    input.value = `${chip}: ${rest}`;
-    input.focus({ preventScroll: true });
-    input.setSelectionRange(input.value.length, input.value.length);
-  }
-
-  // Таймер 15 минут подготовки: идёт с момента, когда собран каркас разбора дебатов.
-  paintTimer() {
-    if (!this.wizTimer) return;
-    const a = this.doc && this.doc.analysis;
-    const on = this.mode === 'wizard' && this.wiz && this.wiz.stage === 'steps' && a && a.t0 && kindOf(a.type) === 'debate';
-    const status = on ? prepStatus(this.wiz.key, Date.now() - a.t0) : null;
-    const behind = Boolean(status) && (status.late || status.over);
-    this.wizTimer.setCssProps({ 'display': status ? '' : 'none' });
-    this.wizPace.setCssProps({ 'display': behind ? '' : 'none' });
-    if (!status) return;
-    const text = `${Math.floor(status.left / 60)}:${String(status.left % 60).padStart(2, '0')}`;
-    if (this.wizTimer.textContent !== text) this.wizTimer.textContent = text;
-    this.wizTimer.classList.toggle('is-late', behind);
-    const pace = status.over ? tr('Время подготовки вышло. План речи в меню ⋮.') : tr('Время идёт быстрее: {label}.', { label: status.label });
-    if (this.wizPace.textContent !== pace) this.wizPace.textContent = pace;
-  }
-
-  // Кнопка «Добавить» и клавиша ввода.
-  wizardSubmit() {
-    const w = this.wiz;
-    const text = this.wizInput.value.trim();
-    if (w.stage === 'type') this.commitType();
-    else if (w.stage === 'side') this.commitSide();
-    else if (w.stage === 'motion') this.acceptMotion(text);
-    else if (text) this.addAnswer(text);
-    else this.wizardNext();
-  }
-
-  wizardNext() {
-    const w = this.wiz;
-    const text = this.wizInput.value.trim();
-    if (w.stage === 'type') {
-      this.commitType();
-      return;
-    }
-    if (w.stage === 'side') {
-      this.commitSide();
-      return;
-    }
-    if (w.stage === 'motion') {
-      this.acceptMotion(text);
-      return;
-    }
-    if (text) this.addAnswer(text);
-    const { steps, index } = this.currentStep();
-    if (index >= steps.length - 1) {
-      this.finishWizard();
-      return;
-    }
-    w.key = steps[index + 1].key;
-    this.scheduleSave();
-    this.showStep();
-  }
-
-  wizardBack() {
-    const w = this.wiz;
-    if (w.stage === 'side') {
-      if (w.change) this.wiz = { stage: 'steps', key: w.key };
-      else w.stage = 'type';
-      this.showStep();
-      return;
-    }
-    if (w.stage === 'type' && !w.root) {
-      w.stage = 'motion';
-      this.wizInput.value = w.text;
-      this.showStep();
-      return;
-    }
-    if (w.stage !== 'steps') return;
-    const { steps, index } = this.currentStep();
-    if (!index) return;
-    w.key = steps[index - 1].key;
-    this.wizInput.value = '';
-    this.scheduleSave();
-    this.showStep();
-  }
-
-  acceptMotion(text) {
-    if (!text) {
-      this.focusWizard();
-      return;
-    }
-    const kind = detectKind(text) || this.wiz.kind;
-    Object.assign(this.wiz, { stage: 'type', text, kind, type: detectType(kind, text) });
-    this.wizInput.value = '';
-    this.wizInput.blur();
-    // У темы один вид разбора: выбирать нечего, каркас строится сразу.
-    if (kind === 'study') {
-      this.buildAnalysis();
-      return;
-    }
-    this.showStep();
-  }
-
-  // В дебатах после типа спрашиваем сторону, в жизненном решении каркас строится сразу.
-  commitType() {
-    const w = this.wiz;
-    if (w.kind !== 'debate') {
-      this.buildAnalysis();
-      return;
-    }
-    w.stage = 'side';
-    this.showStep();
-  }
-
-  commitSide() {
-    const w = this.wiz;
-    if (!w.change) {
-      this.buildAnalysis();
-      return;
-    }
-    if (!this.doc.analysis) {
-      this.closeWizard();
-      return;
-    }
-    // pos равен null, если в файле 2.3 выбрана сторона без позиции и новую позицию не нажали.
-    const a = this.doc.analysis;
-    if (w.pos !== null && ((a.pos || '') !== w.pos || (a.me || '') !== teamOf(w.pos))) {
-      this.remember();
-      setPosition(this.doc, w.pos);
-      this.scheduleSave();
-    }
-    // Шаги зависят от стороны: если прежнего шага больше нет, начинаем с аргументов.
-    const steps = analysisSteps(this.doc);
-    const key = steps.some(s => s.key === w.key) ? w.key : (steps.find(s => s.key === 'gov') || steps[0]).key;
-    this.wiz = { stage: 'steps', key };
-    this.showStep();
-  }
-
-  openSide() {
-    if (!this.wiz || this.wiz.stage !== 'steps') return;
-    const a = this.doc.analysis;
-    this.wiz = { stage: 'side', change: true, key: this.wiz.key, pos: a.pos || (a.me ? null : '') };
-    this.wizInput.value = '';
-    this.wizInput.blur();
-    this.showStep();
-  }
-
-  buildAnalysis() {
-    const w = this.wiz;
-    this.remember();
-    const root = w.root || addBlock(this.doc, { parents: [], text: w.text, q: '' });
-    buildSkeleton(this.doc, root, w.type, w.pos);
-    if (w.kind === 'debate') this.doc.analysis.t0 = Date.now();
-    this.plugin.data.kind = w.kind;
-    this.plugin.savePrefs();
-    this.markTip('start');
-    this.wiz = { stage: 'steps', key: this.doc.analysis.step };
-    this.scheduleSave();
-    this.showStep();
-  }
-
-  addAnswer(text) {
-    const { step } = this.currentStep();
-    const parent = this.node(step.parent);
-    this.remember();
-    if (parent.collapsed) delete parent.collapsed;
-    const id = addBlock(this.doc, { parents: [step.parent], text, q: step.q, side: step.side === undefined ? parent.side || '' : step.side });
-    this.wizInput.value = '';
-    this.sel = step.parent;
-    this.render();
-    this.scheduleSave();
-    this.reveal(id);
-  }
-
-  closeWizard() {
-    const w = this.wiz;
-    // Резолюция, набранная для разбора, не теряется, даже если разбор закрыли на полпути.
-    const typed = w && !w.root && w.stage !== 'steps' && !w.change && !this.doc.nodes.length
-      ? (w.stage === 'motion' ? this.wizInput.value.trim() : w.text)
-      : '';
-    this.mode = null;
-    this.wiz = null;
-    this.wizInput.blur();
-    if (!typed) {
-      this.paint();
-      return;
-    }
-    this.remember();
-    this.sel = addBlock(this.doc, { parents: [], text: typed, q: '' });
-    this.scheduleSave();
-    this.render();
-  }
-
-  finishWizard() {
-    const debate = kindOf(this.doc.analysis.type) === 'debate';
-    this.sel = null;
-    this.closeWizard();
-    this.fit(true);
-    new Notice(debate
-      ? tr('Разбор собран. План речи открывается в меню ⋮ вверху.')
-      : tr('Разбор собран. Любой блок можно развить плюсом под ним.'));
-  }
-
   // Заметка с планом речи рядом с деревом. Собирается заново при каждом вызове.
   async openSpeechPlan() {
     if (this.edit) this.finishEdit();
     if (this.broken !== null || !this.file) return;
-    const a = this.doc.analysis;
-    if (!a || kindOf(a.type) !== 'debate') {
-      new Notice(tr('План речи собирается из разбора резолюции. Начни «Разбор» в меню ⋮.'));
+    if (!this.doc.nodes.length) {
+      new Notice(tr('План речи собирается из дерева. Сначала напиши тезис.'));
       return;
     }
     try {
@@ -3600,7 +2446,7 @@ class LogicTreeView extends TextFileView {
     const q = this.custom.value.trim();
     this.customOpen = false;
     this.custom.value = '';
-    if (q) this.setQuestion(q);
+    if (q) this.setQuestion(this.ownQuestion(q));
     else this.paint();
     if (this.edit) this.editor.focus({ preventScroll: true });
   }
@@ -3635,7 +2481,7 @@ class LogicTreeView extends TextFileView {
     if (this.marked.size < 2) return;
     const parents = [...this.marked];
     const first = this.node(parents[0]);
-    this.beginDraft({ parents, q: this.suggest(parents[0]), side: first && first.side === 'o' ? 'o' : '' });
+    this.beginDraft({ parents, q: nextQuestion(this.doc, parents), side: first && first.side === 'o' ? 'o' : '' });
   }
 
   toggleSide() {
@@ -3682,7 +2528,7 @@ class LogicTreeView extends TextFileView {
     else if (!n.h) add(tr('Ответить на блок'), 'reply', () => this.reply());
     add(tr('Вся схема'), 'maximize', () => this.fit(true));
     add(tr('Фокус на ветке'), 'focus', () => this.toggleFocus());
-    add(tr('Разбор'), 'list-checks', () => this.startAnalysis());
+    add(tr('Вопросы этого дерева'), 'list-plus', () => this.openQuestions());
     add(tr('Экспорт в PDF'), 'file-down', () => this.exportPdf());
     menu.addSeparator();
     add(tr('Удалить блок'), 'trash', () => this.removeSelected(), true);
@@ -3796,7 +2642,7 @@ class LogicTreeView extends TextFileView {
     const add = (title, icon, fn) => menu.addItem(item => item.setTitle(title).setIcon(icon).setSection('action').onClick(fn));
     add(tr('План речи'), 'scroll-text', () => this.openSpeechPlan());
     add(tr('Экспорт в PDF'), 'file-down', () => this.exportPdf());
-    add(tr('Разбор'), 'list-checks', () => this.startAnalysis());
+    add(tr('Вопросы этого дерева'), 'list-plus', () => this.openQuestions());
     add(tr('Как пользоваться'), 'info', () => this.showHelp());
   }
 
@@ -3948,8 +2794,7 @@ class LogicTreeView extends TextFileView {
       else this.setMode(null);
       return;
     }
-    if (this.mode === 'wizard') return;
-    if (this.mode === 'question') {
+    if (this.mode === 'question' || this.mode === 'questions') {
       this.closePanel();
       return;
     }
@@ -4474,7 +3319,7 @@ class LogicTreeSettingTab extends PluginSettingTab {
 
 class LogicTreePlugin extends obsidian.Plugin {
   async onload() {
-    this.data = { focus: true, stats: {}, tips: {}, ...(await this.loadData()) };
+    this.data = { focus: true, tips: {}, ...(await this.loadData()) };
     this.applyLanguage();
     this.addSettingTab(new LogicTreeSettingTab(this.app, this));
     this.data.training = parseTraining(this.data.training);
@@ -4486,7 +3331,6 @@ class LogicTreePlugin extends obsidian.Plugin {
     this.addRibbonIcon('network', tr('Новое дерево'), () => this.createTree());
     this.addRibbonIcon('timer', tr('Тренировка дебатов'), () => this.openTrainer());
     this.addCommand({ id: 'new-tree', name: tr('Новое дерево'), callback: () => this.createTree() });
-    this.addCommand({ id: 'analyze-motion', name: tr('Разбор решения, темы или резолюции'), callback: () => this.analyze() });
     this.addCommand({
       id: 'export-pdf',
       name: tr('Экспорт в PDF'),
@@ -4523,11 +3367,6 @@ class LogicTreePlugin extends obsidian.Plugin {
   applyLanguage() {
     const obsidianLang = typeof obsidian.getLanguage === 'function' ? obsidian.getLanguage() : '';
     setLanguage(languageFor(this.data.language, obsidianLang));
-  }
-
-  async analyze() {
-    const view = this.app.workspace.getActiveViewOfType(LogicTreeView) || await this.createTree();
-    if (view) view.startAnalysis();
   }
 
   onunload() {
@@ -4572,20 +3411,8 @@ class LogicTreePlugin extends obsidian.Plugin {
 function setLanguage(lang) {
   LANG = lang === 'ru' ? 'ru' : 'en';
   QUESTIONS = deepTr(QUESTIONS_RU);
-  CHAIN = deepTr(CHAIN_RU);
   CRITERIA = deepTr(CRITERIA_RU);
-  FRIC_LINKS = deepTr(FRIC_LINKS_RU);
   POSITIONS = deepTr(POSITIONS_RU);
-  MOTION_TYPES = deepTr(MOTION_TYPES_RU);
-  LIFE_TYPES = deepTr(LIFE_TYPES_RU);
-  STUDY_TYPES = deepTr(STUDY_TYPES_RU);
-  TYPES = { ...MOTION_TYPES, ...LIFE_TYPES, ...STUDY_TYPES };
-  SECTIONS_BEFORE = deepTr(SECTIONS_BEFORE_RU);
-  SECTIONS_AFTER = deepTr(SECTIONS_AFTER_RU);
-  ARGUMENT_TEXT = deepTr(ARGUMENT_TEXT_RU);
-  OPENING_TEXT = deepTr(OPENING_TEXT_RU);
-  TEAM_NAME = deepTr(TEAM_NAME_RU);
-  PREP_STAGES = deepTr(PREP_STAGES_RU);
   TRAIN_MOTIONS = LANG === 'ru' ? TRAIN_MOTIONS_RU : TRAIN_MOTIONS_EN;
   TRAIN_FOLDER = tr('Тренировки');
   TRAIN_TABS = deepTr(TRAIN_TABS_RU);
@@ -4594,17 +3421,13 @@ function setLanguage(lang) {
   TIP_START = tr(TIP_START_RU);
   TIP_SELECT = tr(TIP_SELECT_RU);
   HELP_LINES = deepTr(HELP_LINES_RU);
-  KINDS = deepTr(KINDS_RU);
-  POSITION_CHOICES = [...POSITIONS.map(([key, short, name]) => [key, short, name]), ['', tr('Не знаю'), tr('Готовлюсь к обеим сторонам')]];
-  RIC = deepTr(RIC_RU);
   return LANG;
 }
 
 const localizedTables = () => ({
-  QUESTIONS, CHAIN, CRITERIA, FRIC_LINKS, POSITIONS, MOTION_TYPES, LIFE_TYPES, STUDY_TYPES, TYPES,
-  SECTIONS_BEFORE, SECTIONS_AFTER, ARGUMENT_TEXT, OPENING_TEXT, TEAM_NAME, PREP_STAGES,
+  QUESTIONS, CRITERIA, POSITIONS,
   TRAIN_MOTIONS, TRAIN_FOLDER, TRAIN_TABS, TRAIN_FIELDS, ARG_FIELDS,
-  TIP_START, TIP_SELECT, HELP_LINES, KINDS, POSITION_CHOICES, RIC,
+  TIP_START, TIP_SELECT, HELP_LINES,
 });
 
 setLanguage('en');
@@ -4612,7 +3435,10 @@ setLanguage('en');
 module.exports = LogicTreePlugin;
 Object.assign(module.exports, {
   NODE_W,
-  CHAIN,
+  QUESTIONS,
+  questionList,
+  addQuestion,
+  nextQuestion,
   layout,
   parseDoc,
   visibleIds,
@@ -4624,30 +3450,12 @@ Object.assign(module.exports, {
   canMove,
   moveBlock,
   setSide,
-  rankQuestions,
-  recordTransition,
-  questionChoices,
-  MOTION_TYPES,
-  LIFE_TYPES,
-  kindOf,
-  detectLife,
-  detectKind,
-  setMySide,
   pickSize,
   blockWidth,
-  detectMotion,
-  buildSkeleton,
-  analysisSteps,
-  stepAnswers,
   wrapText,
   exportScale,
   pdfPathFor,
   buildPdf,
-  teamOf,
-  setPosition,
-  fricTargets,
-  ricOf,
-  prepStatus,
   speechPlan,
   planPathFor,
   TRAIN_MOTIONS,
@@ -4671,6 +3479,6 @@ Object.assign(module.exports, {
   EN,
 });
 // Таблицы меняются вместе с языком, поэтому снаружи они читаются через геттеры.
-['CHAIN', 'MOTION_TYPES', 'LIFE_TYPES', 'STUDY_TYPES', 'TRAIN_MOTIONS'].forEach(name => {
+['QUESTIONS', 'TRAIN_MOTIONS'].forEach(name => {
   Object.defineProperty(module.exports, name, { get: () => localizedTables()[name], enumerable: true, configurable: true });
 });

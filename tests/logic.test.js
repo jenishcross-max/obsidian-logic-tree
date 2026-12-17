@@ -201,39 +201,6 @@ test('смена стороны применяется ко всей ветке'
   assert.strictEqual('side' in node(doc, 'a1'), false);
 });
 
-// Подбор вопроса
-
-test('под тезисом первым идёт «Что происходит?»', () => {
-  assert.strictEqual(P.rankQuestions('', {}, [])[0], 'Что происходит?');
-});
-
-test('вопросы идут по цепочке из видео', () => {
-  P.CHAIN.slice(0, -1).forEach((q, i) => {
-    assert.strictEqual(P.rankQuestions(q, {}, [])[0], P.CHAIN[i + 1]);
-  });
-});
-
-test('исправление запоминается и выигрывает у цепочки', () => {
-  const stats = {};
-  P.recordTransition(stats, 'Что происходит?', 'Что именно?');
-  assert.strictEqual(P.rankQuestions('Что происходит?', stats, [])[0], 'Что именно?');
-});
-
-test('пустой вопрос не запоминается', () => {
-  const stats = {};
-  P.recordTransition(stats, 'Что происходит?', '');
-  assert.deepStrictEqual(stats, {});
-});
-
-test('свои вопросы попадают в список', () => {
-  assert.ok(P.rankQuestions('', {}, ['Кто платит?']).includes('Кто платит?'));
-});
-
-test('каждый вопрос в списке встречается один раз', () => {
-  const list = P.rankQuestions('', { '': { 'Да': 2 } }, ['Да', 'Что именно?']);
-  assert.strictEqual(new Set(list).size, list.length);
-});
-
 // Раскладка
 
 const q = (id, text = '') => ({ id, text: id, q: text });
@@ -322,403 +289,117 @@ test('у подписей отдельных веток есть пометка,
   const g = P.layout([q('r'), q('a', 'Один?'), q('b', 'Другой?')], [['r', 'a'], ['r', 'b']], {});
   assert.deepStrictEqual(g.labels.map(l => l.place), ['child', 'child']);
 });
+// Вопросы дерева
 
-// Выбор вопроса
+const QUICK = [
+  'Почему это правда?',
+  'Почему это важно?',
+  'К чему это приведёт?',
+  'Почему нельзя решить это другим способом?',
+  'Почему это важнее, чем аргументы соперников?',
+];
 
-test('в списке выбора текущий вопрос стоит первым и не повторяется', () => {
-  const list = P.questionChoices('Что именно?', '', {}, ['Кто платит?']);
-  assert.strictEqual(list[0], 'Что именно?');
-  assert.strictEqual(new Set(list).size, list.length);
-  assert.ok(list.includes('Кто платит?'));
-  assert.strictEqual(P.questionChoices('', '', {}, [])[0], 'Что происходит?');
+test('быстрых вопросов пять, в заданном порядке', () => {
+  assert.deepStrictEqual(P.QUESTIONS, QUICK);
+  assert.deepStrictEqual(P.questionList(P.parseDoc('')), QUICK);
 });
 
-// Разбор резолюции
-
-test('тип резолюции определяется по началу фразы', () => {
-  const cases = {
-    'ЭП ограничит количество туристов в туристических городах': 'policy',
-    'ЭП запретит рекламу фастфуда': 'policy',
-    'Эта палата введёт налог на роскошь': 'policy',
-    'ЭП сожалеет о романтизации материнства': 'regret',
-    'эп поддерживает романтизацию материнства': 'support',
-    'ЭП выступает против школьной формы': 'support',
-    'ЭП считает, что соцсети вредят демократии': 'value',
-    'ЭП верит, что цель оправдывает средства': 'value',
-    'ЭП предпочитает мир без соцсетей': 'prefer',
-    'ЭП, будучи родителем, отдала бы ребёнка в частную школу': 'actor',
-    'ЭП как феминистское движение отвергнет бренды': 'actor',
-    'Туризм': 'policy',
-  };
-  Object.entries(cases).forEach(([text, type]) => assert.strictEqual(P.detectMotion(text), type, text));
+test('вопросы подставляются по очереди, после последнего стрелка пустая', () => {
+  const doc = P.parseDoc('');
+  let id = P.addBlock(doc, { parents: [], text: 'Тезис', q: '' });
+  const asked = [];
+  for (let i = 0; i < 6; i++) {
+    const q = P.nextQuestion(doc, [id]);
+    asked.push(q);
+    id = P.addBlock(doc, { parents: [id], text: `Ответ ${i}`, q });
+  }
+  assert.deepStrictEqual(asked, [...QUICK, '']);
 });
 
-test('у каждого типа есть название, пример начала и свои разделы', () => {
-  assert.deepStrictEqual(Object.keys(P.MOTION_TYPES).sort(), ['actor', 'policy', 'prefer', 'regret', 'support', 'value']);
-  Object.values(P.MOTION_TYPES).forEach(t => {
-    assert.ok(t.name && t.lead);
-    assert.ok(t.sections.length >= 1 && t.sections.length <= 2);
-    t.sections.forEach(s => assert.ok(s.key && s.title && s.q && s.hint));
-  });
+test('второй блок под тем же тезисом получает следующий вопрос', () => {
+  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }], [['t', 'a']]);
+  doc.questions = [];
+  assert.strictEqual(P.nextQuestion(doc, ['t']), QUICK[1]);
 });
 
-const motionDoc = (type, me) => {
-  const doc = makeDoc([], []);
-  const root = P.addBlock(doc, { parents: [], text: 'ЭП сожалеет о романтизации материнства', q: '' });
-  P.buildSkeleton(doc, root, type, me);
-  return { doc, root };
-};
-const titles = (doc, id) => doc.edges.filter(e => e[0] === id).map(e => node(doc, e[1]).text);
-
-test('каркас сожаления: общие разделы, два своих, стороны и столкновение', () => {
-  const { doc, root } = motionDoc('regret');
-  assert.deepStrictEqual(titles(doc, root), ['Определения', 'Бремя', 'Фрейм', 'Участники', 'Сейчас', 'Мир без этого', 'Правительство', 'Оппозиция', 'Столкновение']);
-  const opp = node(doc, doc.analysis.sections.opp);
-  assert.strictEqual(opp.side, 'o');
-  assert.strictEqual(opp.h, true);
-  assert.strictEqual(opp.q, 'Почему нет?');
-  assert.strictEqual('side' in node(doc, doc.analysis.sections.gov), false);
-  assert.strictEqual(doc.analysis.type, 'regret');
-  assert.strictEqual(doc.analysis.root, root);
-  assert.strictEqual(doc.analysis.step, 'defs');
+test('соседняя ветка не влияет на вопросы этой ветки', () => {
+  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'b', text: 'b', q: QUICK[0] }, { id: 'a1', text: 'a1', q: QUICK[1] }], [['t', 'a'], ['t', 'b'], ['a', 'a1']]);
+  doc.questions = [];
+  assert.strictEqual(P.nextQuestion(doc, ['b']), QUICK[1]);
 });
 
-test('каркас действия содержит механизм, а проблему разбирает фрейм', () => {
-  const { doc, root } = motionDoc('policy');
-  assert.deepStrictEqual(titles(doc, root).slice(3, 5), ['Участники', 'Механизм']);
-  assert.strictEqual(titles(doc, root).includes('Проблема'), false);
+test('ответ сопернику начинает вопросы заново', () => {
+  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'r', text: 'r', q: 'Чем ответить?' }], [['t', 'a'], ['a', 'r']]);
+  doc.questions = [];
+  assert.strictEqual(P.nextQuestion(doc, ['r']), QUICK[0]);
 });
 
-test('шаги разбора идут по разделам каркаса', () => {
-  const { doc } = motionDoc('regret');
-  const steps = P.analysisSteps(doc);
-  assert.deepStrictEqual(steps.map(s => s.key), ['defs', 'burden', 'frame', 'frame:who', 'actors', 'now', 'without', 'gov', 'stance', 'opp', 'clash']);
-  steps.forEach(s => assert.ok(s.prompt && s.hint && node(doc, s.parent)));
-  assert.strictEqual(steps.find(s => s.key === 'opp').side, 'o');
+test('свой вопрос идёт после быстрых и подставляется последним', () => {
+  const doc = P.parseDoc('');
+  assert.strictEqual(P.addQuestion(doc, '  Кто за это заплатит? '), 'Кто за это заплатит?');
+  assert.deepStrictEqual(P.questionList(doc), [...QUICK, 'Кто за это заплатит?']);
+  let id = P.addBlock(doc, { parents: [], text: 'Тезис', q: '' });
+  QUICK.forEach(q => { id = P.addBlock(doc, { parents: [id], text: q, q }); });
+  assert.strictEqual(P.nextQuestion(doc, [id]), 'Кто за это заплатит?');
 });
 
-test('для каждого участника появляются шаги «что получает» и «что теряет»', () => {
-  const { doc } = motionDoc('regret');
-  const actors = doc.analysis.sections.actors;
-  const mothers = P.addBlock(doc, { parents: [actors], text: 'Матери', q: '' });
-  const kids = P.addBlock(doc, { parents: [actors], text: 'Дети', q: '' });
-  const steps = P.analysisSteps(doc);
-  assert.deepStrictEqual(steps.map(s => s.key).slice(4, 9), ['actors', `gain:${mothers}`, `lose:${mothers}`, `gain:${kids}`, `lose:${kids}`]);
-  const gain = steps.find(s => s.key === `gain:${mothers}`);
-  assert.strictEqual(gain.parent, mothers);
-  assert.strictEqual(gain.q, 'Что получает?');
-  assert.ok(gain.prompt.includes('Матери'));
-  assert.strictEqual(steps.find(s => s.key === `lose:${kids}`).q, 'Что теряет?');
+test('свои вопросы одного дерева не попадают в другое', () => {
+  const first = P.parseDoc('');
+  P.addQuestion(first, 'Кто за это заплатит?');
+  assert.deepStrictEqual(P.parseDoc('').questions, []);
+  assert.deepStrictEqual(P.parseDoc(JSON.stringify(first)).questions, ['Кто за это заплатит?']);
 });
 
-test('ответы шага считаются по его вопросу', () => {
-  const { doc } = motionDoc('regret');
-  const mothers = P.addBlock(doc, { parents: [doc.analysis.sections.actors], text: 'Матери', q: '' });
-  const plus = P.addBlock(doc, { parents: [mothers], text: 'Признание', q: 'Что получает?' });
-  P.addBlock(doc, { parents: [mothers], text: 'Свободу', q: 'Что теряет?' });
-  const steps = P.analysisSteps(doc);
-  assert.deepStrictEqual(P.stepAnswers(doc, steps.find(s => s.key === `gain:${mothers}`)), [plus]);
-  assert.deepStrictEqual(P.stepAnswers(doc, steps.find(s => s.key === 'actors')), [mothers]);
+test('повтор, быстрый вопрос и пустая строка своими не становятся', () => {
+  const doc = P.parseDoc('');
+  P.addQuestion(doc, 'Кто платит?');
+  assert.strictEqual(P.addQuestion(doc, 'кто платит?'), 'Кто платит?');
+  assert.strictEqual(P.addQuestion(doc, 'почему это важно?'), 'Почему это важно?');
+  assert.strictEqual(P.addQuestion(doc, 'Why does it matter?'), 'Почему это важно?');
+  assert.strictEqual(P.addQuestion(doc, '  '), '');
+  assert.deepStrictEqual(doc.questions, ['Кто платит?']);
 });
 
-test('удалённый раздел пропадает из шагов', () => {
-  const { doc } = motionDoc('regret');
-  P.removeBlock(doc, doc.analysis.sections.now);
-  assert.deepStrictEqual(P.analysisSteps(doc).map(s => s.key), ['defs', 'burden', 'frame', 'frame:who', 'actors', 'without', 'gov', 'stance', 'opp', 'clash']);
+test('старый файл: свои вопросы берутся со стрелок, вопросы прежних версий нет', () => {
+  const nodes = [['a', ''], ['b', 'Что происходит?'], ['c', 'Кто платит?'], ['d', 'What does it mean?'], ['e', 'Почему это правда?'], ['f', 'Кто платит?']]
+    .map(([id, q]) => ({ id, text: id, q }));
+  nodes.push({ id: 'h', text: 'Раздел', q: 'Особый раздел?', h: true });
+  const doc = P.parseDoc(JSON.stringify({ version: 2, nodes, edges: [] }));
+  assert.deepStrictEqual(doc.questions, ['Кто платит?']);
+  assert.strictEqual(node(doc, 'b').q, 'Что происходит?', 'подпись на стрелке не меняется');
 });
 
-test('без разбора шагов нет', () => {
-  assert.deepStrictEqual(P.analysisSteps(makeDoc(['a'], [])), []);
+test('убранный свой вопрос не возвращается со стрелки', () => {
+  const doc = P.parseDoc(JSON.stringify({ version: 2, nodes: [{ id: 'a', text: 'a', q: '' }, { id: 'b', text: 'b', q: 'Кто платит?' }], edges: [['a', 'b']], questions: [] }));
+  assert.deepStrictEqual(doc.questions, []);
 });
 
-test('разбор и заголовки разделов сохраняются в файле', () => {
-  const { doc } = motionDoc('regret');
-  doc.analysis.step = 'gov';
-  const again = P.parseDoc(JSON.stringify(doc));
-  assert.deepStrictEqual(again.analysis, doc.analysis);
-  assert.strictEqual(node(again, doc.analysis.sections.gov).h, true);
-  assert.deepStrictEqual(P.analysisSteps(again).map(s => s.key), P.analysisSteps(doc).map(s => s.key));
+test('мусор в списке вопросов отбрасывается', () => {
+  const doc = P.parseDoc(JSON.stringify({ version: 2, nodes: [], edges: [], questions: [1, null, ' Кто? ', 'Кто?', '', 'Почему это важно?'] }));
+  assert.deepStrictEqual(doc.questions, ['Кто?']);
 });
 
-test('мусор в разборе отбрасывается при чтении файла', () => {
-  const base = { nodes: [{ id: 'n1', text: 'a' }], edges: [] };
-  assert.strictEqual('analysis' in P.parseDoc(JSON.stringify({ ...base, analysis: { type: 'нет такого', root: 'n1', sections: {} } })), false);
-  assert.strictEqual('analysis' in P.parseDoc(JSON.stringify({ ...base, analysis: { type: 'policy', root: 'zz', sections: {} } })), false);
-  const kept = P.parseDoc(JSON.stringify({ ...base, analysis: { type: 'policy', root: 'n1', sections: { defs: 'n1', gov: 'zz', __proto__: 'n1' }, step: 5 } }));
-  assert.deepStrictEqual(kept.analysis, { type: 'policy', root: 'n1', sections: { defs: 'n1' }, step: '5' });
+test('данные «Разбора» прежних версий и заголовки разделов остаются в файле', () => {
+  const raw = { version: 2, nodes: [{ id: 'a', text: 'ЭП', q: '' }, { id: 'b', text: 'Бремя', q: 'Что доказать?', h: true }], edges: [['a', 'b']], analysis: { type: 'policy', root: 'a', sections: { burden: 'b' } } };
+  const doc = P.parseDoc(JSON.stringify(raw));
+  assert.deepStrictEqual(doc.analysis, raw.analysis);
+  assert.strictEqual(node(doc, 'b').h, true);
 });
 
-// Сторона в дебатах
-
-const side = (doc, id) => node(doc, id).side || '';
-const stepOf = (doc, key) => P.analysisSteps(doc).find(s => s.key === key);
-
-test('без выбора стороны Правительство жёлтое, Оппозиция синяя', () => {
-  const { doc } = motionDoc('regret');
-  assert.strictEqual('me' in doc.analysis, false);
-  assert.strictEqual(side(doc, doc.analysis.sections.gov), '');
-  assert.strictEqual(side(doc, doc.analysis.sections.opp), 'o');
+test('план речи: вопросы и ответы списком, соперник помечен, общий блок один раз', () => {
+  const doc = makeDoc(
+    [{ id: 't', text: 'Тезис', q: '' }, { id: 'a', text: 'Потому что', q: QUICK[0] }, { id: 'b', text: 'Важно', q: QUICK[1] }, { id: 'c', text: 'Возражение', q: '', side: 'o' }, { id: 'd', text: 'Общий', q: '' }],
+    [['t', 'a'], ['a', 'b'], ['t', 'c'], ['b', 'd'], ['c', 'd']],
+  );
+  const text = P.speechPlan(doc, 'Дерево 1');
+  assert.ok(text.startsWith('---\ncssclasses: lt-speech\n---\n'));
+  assert.ok(text.includes('## Тезис\n\n- **Почему это правда?** Потому что\n\t- **Почему это важно?** Важно\n\t- Общий\n- Возражение _(оппонент)_\n'), text);
+  assert.strictEqual(text.split('Общий').length, 2);
 });
 
-test('за Оппозицию свои блоки жёлтые, а Правительство становится соперником', () => {
-  const { doc } = motionDoc('regret', 'opp');
-  assert.strictEqual(doc.analysis.me, 'opp');
-  assert.strictEqual(side(doc, doc.analysis.sections.gov), 'o');
-  assert.strictEqual(side(doc, doc.analysis.sections.opp), '');
-  assert.strictEqual(stepOf(doc, 'gov').side, 'o');
-  assert.strictEqual(stepOf(doc, 'opp').side, '');
-  assert.strictEqual(stepOf(doc, 'stance').side, '');
-});
-
-test('за Правительство цвета такие же, как без выбора, а сторона запомнена', () => {
-  const { doc } = motionDoc('regret', 'gov');
-  assert.strictEqual(doc.analysis.me, 'gov');
-  assert.strictEqual(side(doc, doc.analysis.sections.opp), 'o');
-  assert.strictEqual(stepOf(doc, 'gov').side, '');
-});
-
-test('вопросы шагов говорят, где твои аргументы, а где соперника', () => {
-  const asOpp = motionDoc('regret', 'opp').doc;
-  assert.match(stepOf(asOpp, 'opp').prompt, /^Твои аргументы/);
-  assert.match(stepOf(asOpp, 'gov').prompt, /^Что скажет Правительство/);
-  assert.match(stepOf(asOpp, 'stance').prompt, /^Твоя линия/);
-  const asGov = motionDoc('regret', 'gov').doc;
-  assert.match(stepOf(asGov, 'gov').prompt, /^Твои аргументы/);
-  assert.match(stepOf(asGov, 'opp').prompt, /^Что скажет Оппозиция/);
-  const both = motionDoc('regret').doc;
-  assert.match(stepOf(both, 'gov').prompt, /^Аргументы Правительства/);
-});
-
-test('линия Оппозиции идёт отдельным шагом перед её аргументами', () => {
-  const { doc } = motionDoc('policy');
-  const { opp } = doc.analysis.sections;
-  const stance = stepOf(doc, 'stance');
-  assert.strictEqual(stance.parent, opp);
-  assert.strictEqual(stance.q, 'Что защищает?');
-  assert.strictEqual(stance.side, 'o');
-  const line = P.addBlock(doc, { parents: [opp], text: 'Оставить как есть', q: stance.q, side: 'o' });
-  const arg = P.addBlock(doc, { parents: [opp], text: 'Это дорого', q: '', side: 'o' });
-  assert.deepStrictEqual(P.stepAnswers(doc, stepOf(doc, 'stance')), [line]);
-  assert.deepStrictEqual(P.stepAnswers(doc, stepOf(doc, 'opp')), [arg]);
-});
-
-test('подсказка к линии Оппозиции зависит от типа резолюции', () => {
-  const hints = Object.keys(P.MOTION_TYPES).map(type => stepOf(motionDoc(type).doc, 'stance').hint);
-  hints.forEach(h => assert.ok(h));
-  assert.strictEqual(new Set(hints).size, hints.length);
-});
-
-const debate = me => {
-  const { doc } = motionDoc('regret', me);
-  const { gov, opp, actors, defs } = doc.analysis.sections;
-  const mine = me === 'opp' ? 'o' : '';
-  const theirs = me === 'opp' ? '' : 'o';
-  const a1 = P.addBlock(doc, { parents: [gov], text: 'Матери выгорают', q: '', side: mine });
-  const a2 = P.addBlock(doc, { parents: [gov], text: 'Дети страдают', q: '', side: mine });
-  const b1 = P.addBlock(doc, { parents: [opp], text: 'Это поддержка', q: '', side: theirs });
-  const mothers = P.addBlock(doc, { parents: [actors], text: 'Матери', q: '' });
-  const word = P.addBlock(doc, { parents: [defs], text: 'Романтизация', q: '' });
-  return { doc, a1, a2, b1, mothers, word, gov, opp };
-};
-
-test('за Оппозицию на каждый аргумент Правительства есть шаг ответа', () => {
-  const { doc, a1, a2, b1 } = debate('opp');
-  const keys = P.analysisSteps(doc).map(s => s.key);
-  assert.deepStrictEqual(keys.slice(keys.indexOf('opp')), ['opp', `why:${b1}`, `example:${b1}`, `impact:${b1}`, `weigh:${b1}`, `reply:${a1}`, `reply:${a2}`, 'clash']);
-  assert.strictEqual(keys.includes(`reply:${b1}`), false);
-  const reply = stepOf(doc, `reply:${a1}`);
-  assert.strictEqual(reply.parent, a1);
-  assert.strictEqual(reply.q, 'Чем ответить?');
-  assert.strictEqual(reply.side, '');
-  assert.ok(reply.prompt.includes('Матери выгорают'));
-  assert.ok(reply.hint);
-});
-
-test('за Правительство отвечаем на аргументы Оппозиции', () => {
-  const { doc, a1, b1 } = debate('gov');
-  const keys = P.analysisSteps(doc).map(s => s.key);
-  assert.strictEqual(keys.includes(`reply:${a1}`), false);
-  assert.strictEqual(stepOf(doc, `reply:${b1}`).side, '');
-});
-
-test('без выбора стороны отвечают обе стороны, каждая своим цветом', () => {
-  const { doc, a1, b1 } = debate();
-  assert.strictEqual(stepOf(doc, `reply:${a1}`).side, 'o');
-  assert.strictEqual(stepOf(doc, `reply:${b1}`).side, '');
-  assert.match(stepOf(doc, `reply:${a1}`).prompt, /^Оппозиция отвечает/);
-  assert.match(stepOf(doc, `reply:${b1}`).prompt, /^Правительство отвечает/);
-});
-
-test('линия Оппозиции не считается аргументом, на который надо отвечать', () => {
-  const { doc, opp } = debate('gov');
-  const line = P.addBlock(doc, { parents: [opp], text: 'Оставить как есть', q: 'Что защищает?', side: 'o' });
-  assert.strictEqual(P.analysisSteps(doc).some(s => s.key === `reply:${line}`), false);
-});
-
-test('длинный аргумент в вопросе шага сокращается', () => {
-  const { doc, gov } = debate('opp');
-  const long = P.addBlock(doc, { parents: [gov], text: 'слово '.repeat(40).trim(), q: '', side: 'o' });
-  const { prompt } = stepOf(doc, `reply:${long}`);
-  assert.ok(prompt.length < 90, String(prompt.length));
-  assert.ok(prompt.includes('…'));
-});
-
-test('выгоды участника идут цветом Правительства, потери цветом Оппозиции', () => {
-  const both = debate();
-  assert.strictEqual(stepOf(both.doc, `gain:${both.mothers}`).side, '');
-  assert.strictEqual(stepOf(both.doc, `lose:${both.mothers}`).side, 'o');
-  const asOpp = debate('opp');
-  assert.strictEqual(stepOf(asOpp.doc, `gain:${asOpp.mothers}`).side, 'o');
-  assert.strictEqual(stepOf(asOpp.doc, `lose:${asOpp.mothers}`).side, '');
-});
-
-test('у обычных шагов сторона не задана: блок берёт её у родителя', () => {
-  const { doc } = motionDoc('regret', 'opp');
-  assert.strictEqual(stepOf(doc, 'defs').side, undefined);
-  assert.strictEqual(stepOf(doc, 'clash').side, undefined);
-});
-
-test('смена стороны перекрашивает аргументы, ответы, выгоды и потери', () => {
-  const { doc, a1, b1, mothers, word, gov, opp } = debate();
-  const reply = P.addBlock(doc, { parents: [b1], text: 'Поддержка бывает честной', q: 'Чем ответить?' });
-  const gain = P.addBlock(doc, { parents: [mothers], text: 'Честность', q: 'Что получает?' });
-  const lose = P.addBlock(doc, { parents: [mothers], text: 'Уважение', q: 'Что теряет?', side: 'o' });
-  const deep = P.addBlock(doc, { parents: [lose], text: 'Меньше помощи', q: 'Что это значит?', side: 'o' });
-  const colors = () => [gov, opp, a1, b1, reply, gain, lose, deep, mothers, word].map(id => side(doc, id)).join(',');
-  assert.strictEqual(colors(), ',o,,o,,,o,o,,');
-  P.setMySide(doc, 'opp');
-  assert.strictEqual(doc.analysis.me, 'opp');
-  assert.strictEqual(colors(), 'o,,o,,o,o,,,,');
-  P.setMySide(doc, 'gov');
-  assert.strictEqual(doc.analysis.me, 'gov');
-  assert.strictEqual(colors(), ',o,,o,,,o,o,,');
-  P.setMySide(doc, '');
-  assert.strictEqual('me' in doc.analysis, false);
-  assert.strictEqual(colors(), ',o,,o,,,o,o,,');
-});
-
-test('блок, сведённый из двух веток, перекрашивается один раз', () => {
-  const { doc, a1, b1 } = debate();
-  const merged = P.addBlock(doc, { parents: [a1, b1], text: 'Общий вывод', q: 'Что это значит?' });
-  P.setMySide(doc, 'opp');
-  assert.strictEqual(side(doc, merged), 'o');
-});
-
-test('сторона сохраняется в файле, мусор отбрасывается', () => {
-  const { doc } = motionDoc('regret', 'opp');
-  assert.strictEqual(P.parseDoc(JSON.stringify(doc)).analysis.me, 'opp');
-  doc.analysis.me = 'судья';
-  assert.strictEqual('me' in P.parseDoc(JSON.stringify(doc)).analysis, false);
-});
-
-test('старый разбор без выбранной стороны открывается и получает новые шаги', () => {
-  const old = {
-    nodes: [
-      { id: 'n1', text: 'ЭП запретит рекламу' },
-      { id: 'n2', text: 'Правительство', q: 'Почему да?', h: true },
-      { id: 'n3', text: 'Оппозиция', q: 'Почему нет?', h: true, side: 'o' },
-      { id: 'n4', text: 'Свобода слова', side: 'o' },
-    ],
-    edges: [['n1', 'n2'], ['n1', 'n3'], ['n3', 'n4']],
-    analysis: { type: 'policy', root: 'n1', sections: { gov: 'n2', opp: 'n3' }, step: 'opp' },
-  };
-  const doc = P.parseDoc(JSON.stringify(old));
-  assert.deepStrictEqual(P.analysisSteps(doc).map(s => s.key), ['gov', 'stance', 'opp', 'why:n4', 'example:n4', 'impact:n4', 'weigh:n4', 'reply:n4']);
-});
-
-// Жизненные решения
-
-test('вид разбора виден по тексту: резолюция, вопрос или неясно', () => {
-  assert.strictEqual(P.detectKind('ЭП запретит рекламу фастфуда'), 'debate');
-  assert.strictEqual(P.detectKind('эта палата сожалеет'), 'debate');
-  assert.strictEqual(P.detectKind('ЭП, будучи родителем, отдала бы ребёнка'), 'debate');
-  assert.strictEqual(P.detectKind('Переводиться ли в другой вуз?'), 'life');
-  assert.strictEqual(P.detectKind('Туризм'), '');
-  assert.strictEqual(P.detectKind('Эпидемия гриппа'), '');
-});
-
-test('вид жизненного решения определяется по вопросу', () => {
-  const cases = {
-    'Переводиться ли в другой вуз?': 'yesno',
-    'Стоит ли брать подработку': 'yesno',
-    'Бросить подработку или нет?': 'yesno',
-    'Купить ноутбук': 'yesno',
-    'Общага или квартира?': 'choice',
-    'Идти ли в ординатуру или сразу работать?': 'choice',
-    'Какую подработку взять?': 'choice',
-    'Не успеваю готовиться к модулю': 'problem',
-    'Как высыпаться во время сессии?': 'problem',
-    'Почему я всё откладываю': 'problem',
-    'Что делать с долгами по учёбе': 'problem',
-  };
-  Object.entries(cases).forEach(([text, type]) => assert.strictEqual(P.detectLife(text), type, text));
-});
-
-test('у жизненных типов есть название, пример и разделы, а ключи не совпадают с дебатными', () => {
-  assert.deepStrictEqual(Object.keys(P.LIFE_TYPES).sort(), ['choice', 'problem', 'yesno']);
-  Object.entries(P.LIFE_TYPES).forEach(([key, t]) => {
-    assert.ok(t.name && t.lead);
-    t.sections.forEach(s => assert.ok(s.key && s.title && s.q && s.hint));
-    assert.strictEqual(key in P.MOTION_TYPES, false);
-    assert.strictEqual(P.kindOf(key), 'life');
-  });
-  assert.strictEqual(P.kindOf('regret'), 'debate');
-});
-
-const lifeDoc = type => {
-  const doc = makeDoc([], []);
-  const root = P.addBlock(doc, { parents: [], text: 'Переводиться ли в другой вуз?', q: '' });
-  P.buildSkeleton(doc, root, type);
-  return { doc, root };
-};
-
-test('каркас «делать или нет»: цель, за, против, худший случай, решение', () => {
-  const { doc, root } = lifeDoc('yesno');
-  assert.deepStrictEqual(titles(doc, root), ['Цель', 'За', 'Против', 'Худший случай', 'Решение']);
-  assert.strictEqual(side(doc, doc.analysis.sections.con), 'o');
-  assert.strictEqual(side(doc, doc.analysis.sections.pro), '');
-  assert.strictEqual(doc.analysis.step, 'goal');
-  const steps = P.analysisSteps(doc);
-  assert.deepStrictEqual(steps.map(s => s.key), ['goal', 'pro', 'con', 'worst', 'decision']);
-  assert.strictEqual(steps[2].side, 'o');
-  steps.forEach(s => assert.ok(s.prompt && s.hint));
-});
-
-test('в жизненном разборе нет сторон: ни линии Оппозиции, ни ответов', () => {
-  const { doc } = lifeDoc('yesno');
-  P.addBlock(doc, { parents: [doc.analysis.sections.con], text: 'Потеряю год', q: '', side: 'o' });
-  assert.strictEqual(P.analysisSteps(doc).some(s => s.key === 'stance' || s.key.startsWith('reply:')), false);
-  P.setMySide(doc, 'opp');
-  assert.strictEqual('me' in doc.analysis, false);
-  assert.strictEqual(side(doc, doc.analysis.sections.con), 'o');
-});
-
-test('у каждого варианта свои плюсы и минусы, минусы синие', () => {
-  const { doc, root } = lifeDoc('choice');
-  assert.deepStrictEqual(titles(doc, root), ['Что важно', 'Варианты', 'Решение']);
-  const { options } = doc.analysis.sections;
-  const dorm = P.addBlock(doc, { parents: [options], text: 'Общага', q: '' });
-  const flat = P.addBlock(doc, { parents: [options], text: 'Квартира', q: '' });
-  const steps = P.analysisSteps(doc);
-  assert.deepStrictEqual(steps.map(s => s.key), ['criteria', 'options', `plus:${dorm}`, `minus:${dorm}`, `plus:${flat}`, `minus:${flat}`, 'decision']);
-  const minus = steps.find(s => s.key === `minus:${flat}`);
-  assert.strictEqual(minus.parent, flat);
-  assert.strictEqual(minus.q, 'Какие минусы?');
-  assert.strictEqual(minus.side, 'o');
-  assert.ok(minus.prompt.includes('Квартира'));
-  assert.strictEqual(steps.find(s => s.key === `plus:${dorm}`).side, '');
-});
-
-test('каркас проблемы: проблема, причины, способы, первый шаг', () => {
-  const { doc, root } = lifeDoc('problem');
-  assert.deepStrictEqual(titles(doc, root), ['Проблема', 'Причины', 'Способы', 'Первый шаг']);
-  assert.deepStrictEqual(P.analysisSteps(doc).map(s => s.key), ['what', 'causes', 'ways', 'decision']);
-});
-
-test('жизненный разбор сохраняется в файле', () => {
-  const { doc } = lifeDoc('choice');
-  doc.analysis.step = 'options';
-  assert.deepStrictEqual(P.parseDoc(JSON.stringify(doc)).analysis, doc.analysis);
+test('план речи: цепочка без развилок идёт ровным списком', () => {
+  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'b', text: 'b', q: QUICK[1] }, { id: 'c', text: 'c', q: QUICK[2] }], [['t', 'a'], ['a', 'b'], ['b', 'c']]);
+  assert.ok(P.speechPlan(doc, 'x').includes('- **Почему это правда?** a\n- **Почему это важно?** b\n- **К чему это приведёт?** c\n'));
 });
 
 // Текст в блоке
@@ -822,241 +503,7 @@ test('PDF собран правильно: одна страница с карт
   });
   assert.ok(text.includes('/Size 7 /Root 1 0 R /Info 6 0 R'));
 });
-
-// ---------- 2.4: британский формат и FRIC ----------
-
-const keysOf = doc => P.analysisSteps(doc).map(s => s.key);
-
-test('позиция в БП задаёт сторону: ЗО играет за Оппозицию', () => {
-  const { doc } = motionDoc('regret', 'co');
-  assert.strictEqual(doc.analysis.pos, 'co');
-  assert.strictEqual(doc.analysis.me, 'opp');
-  assert.strictEqual(side(doc, doc.analysis.sections.opp), '');
-  assert.strictEqual(side(doc, doc.analysis.sections.gov), 'o');
-  assert.strictEqual(P.teamOf('og'), 'gov');
-  assert.strictEqual(P.teamOf('cg'), 'gov');
-  assert.strictEqual(P.teamOf('oo'), 'opp');
-  assert.strictEqual(P.teamOf('нет'), '');
-});
-
-test('у закрывающей команды есть раздел «Расширение» сразу после Оппозиции, у открывающей нет', () => {
-  const closing = motionDoc('regret', 'cg');
-  const t = titles(closing.doc, closing.root);
-  assert.strictEqual(t[t.indexOf('Оппозиция') + 1], 'Расширение');
-  const ext = node(closing.doc, closing.doc.analysis.sections.ext);
-  assert.strictEqual(ext.h, true);
-  assert.strictEqual(side(closing.doc, ext.id), '');
-  const opening = motionDoc('regret', 'og');
-  assert.strictEqual('ext' in opening.doc.analysis.sections, false);
-  assert.strictEqual(titles(opening.doc, opening.root).includes('Расширение'), false);
-});
-
-test('смена позиции перекрашивает стороны и добавляет расширение один раз', () => {
-  const { doc } = motionDoc('regret', 'og');
-  P.setPosition(doc, 'cg');
-  assert.strictEqual(doc.analysis.me, 'gov');
-  const ext = doc.analysis.sections.ext;
-  assert.ok(ext);
-  P.setPosition(doc, 'cg');
-  assert.strictEqual(doc.nodes.filter(n => n.text === 'Расширение').length, 1);
-  P.setPosition(doc, 'co');
-  assert.strictEqual(doc.analysis.me, 'opp');
-  assert.strictEqual(doc.analysis.pos, 'co');
-  assert.strictEqual(side(doc, doc.analysis.sections.opp), '');
-  assert.strictEqual(side(doc, ext), '', 'расширение всегда своё');
-  P.setPosition(doc, '');
-  assert.strictEqual('pos' in doc.analysis, false);
-  assert.strictEqual('me' in doc.analysis, false);
-});
-
-test('старый выбор стороны без позиции сбрасывает несовпадающую позицию', () => {
-  const { doc } = motionDoc('regret', 'og');
-  P.setMySide(doc, 'opp');
-  assert.strictEqual('pos' in doc.analysis, false);
-  assert.strictEqual(doc.analysis.me, 'opp');
-});
-
-test('позиция и время начала сохраняются в файле, мусор отбрасывается', () => {
-  const { doc } = motionDoc('regret', 'co');
-  doc.analysis.t0 = 1700000000000;
-  const again = P.parseDoc(JSON.stringify(doc)).analysis;
-  assert.strictEqual(again.pos, 'co');
-  assert.strictEqual(again.t0, 1700000000000);
-  assert.strictEqual(again.sections.ext, doc.analysis.sections.ext);
-  doc.analysis.pos = 'судья';
-  doc.analysis.t0 = 'вчера';
-  const bad = P.parseDoc(JSON.stringify(doc)).analysis;
-  assert.strictEqual('pos' in bad, false);
-  assert.strictEqual('t0' in bad, false);
-});
-
-test('бремя доказывания: подсказка своя у каждого типа и у каждой стороны', () => {
-  const types = Object.keys(P.MOTION_TYPES);
-  const gov = types.map(type => stepOf(motionDoc(type, 'gov').doc, 'burden').hint);
-  const opp = types.map(type => stepOf(motionDoc(type, 'opp').doc, 'burden').hint);
-  assert.strictEqual(new Set([...gov, ...opp]).size, types.length * 2);
-  const both = stepOf(motionDoc('policy').doc, 'burden');
-  assert.ok(both.hint.includes('Правительству') && both.hint.includes('Оппозиции'));
-  assert.match(stepOf(motionDoc('policy', 'opp').doc, 'burden').prompt, /твоей стороне/);
-});
-
-test('фрейм: общий шаг и отдельный шаг о том, кого задевает сильнее всего', () => {
-  const { doc } = motionDoc('regret', 'opp');
-  const frame = doc.analysis.sections.frame;
-  const main = stepOf(doc, 'frame');
-  const who = stepOf(doc, 'frame:who');
-  assert.strictEqual(main.parent, frame);
-  assert.strictEqual(who.parent, frame);
-  assert.strictEqual(who.q, 'Кого задевает сильнее?');
-  const a = P.addBlock(doc, { parents: [frame], text: 'Матерей хвалят за жертвы', q: '' });
-  const b = P.addBlock(doc, { parents: [frame], text: 'Бедные матери', q: who.q });
-  assert.deepStrictEqual(P.stepAnswers(doc, main), [a]);
-  assert.deepStrictEqual(P.stepAnswers(doc, who), [b]);
-});
-
-test('у своего аргумента четыре звена FRIC, у аргумента соперника их нет', () => {
-  const { doc, a1, b1 } = debate('gov');
-  const keys = keysOf(doc);
-  const at = keys.indexOf('gov');
-  assert.deepStrictEqual(keys.slice(at, at + 5), ['gov', `why:${a1}`, `example:${a1}`, `impact:${a1}`, `weigh:${a1}`]);
-  assert.strictEqual(keys.includes(`why:${b1}`), false);
-  const why = stepOf(doc, `why:${a1}`);
-  assert.strictEqual(why.parent, a1);
-  assert.strictEqual(why.q, 'Почему правда?');
-  assert.ok(why.prompt.includes('Матери выгорают'));
-  assert.strictEqual(stepOf(doc, `example:${a1}`).q, 'Например?');
-  assert.strictEqual(stepOf(doc, `impact:${a1}`).q, 'К чему ведёт?');
-  const weigh = stepOf(doc, `weigh:${a1}`);
-  assert.strictEqual(weigh.q, 'Почему важнее?');
-  assert.deepStrictEqual(weigh.chips, ['Вероятность', 'Масштаб', 'Критичность', 'Меньшинства', 'Необратимость']);
-  ['why', 'example', 'impact', 'weigh'].forEach(k => assert.ok(stepOf(doc, `${k}:${a1}`).hint));
-});
-
-test('у закрывающей команды FRIC идёт по расширению, а раздел стороны — это первый стол', () => {
-  const { doc } = motionDoc('regret', 'cg');
-  const { gov, ext } = doc.analysis.sections;
-  const said = P.addBlock(doc, { parents: [gov], text: 'Матери выгорают', q: '' });
-  const mine = P.addBlock(doc, { parents: [ext], text: 'Отцы выпадают из семьи', q: '' });
-  const keys = keysOf(doc);
-  assert.match(stepOf(doc, 'gov').prompt, /первый стол/);
-  assert.strictEqual(keys.includes(`why:${said}`), false);
-  const at = keys.indexOf('ext');
-  assert.ok(at > keys.indexOf('opp'));
-  assert.deepStrictEqual(keys.slice(at, at + 5), ['ext', `why:${mine}`, `example:${mine}`, `impact:${mine}`, `weigh:${mine}`]);
-  assert.match(stepOf(doc, 'ext').hint, /другой участник/);
-  assert.deepStrictEqual(P.fricTargets(doc), [mine]);
-});
-
-test('без стороны свои аргументы у обеих сторон', () => {
-  const { doc, a1, a2, b1 } = debate();
-  assert.deepStrictEqual(P.fricTargets(doc), [a1, a2, b1]);
-});
-
-test('буквы Р И С горят по заполненным звеньям', () => {
-  const { doc, a1 } = debate('gov');
-  assert.deepStrictEqual(P.ricOf(doc, a1), { r: false, i: false, c: false });
-  P.addBlock(doc, { parents: [a1], text: 'Нет отдыха', q: 'Почему правда?' });
-  P.addBlock(doc, { parents: [a1], text: 'Депрессия', q: 'К чему ведёт?' });
-  assert.deepStrictEqual(P.ricOf(doc, a1), { r: true, i: true, c: false });
-  P.addBlock(doc, { parents: [a1], text: 'Масштаб: каждая третья', q: 'Почему важнее?' });
-  assert.deepStrictEqual(P.ricOf(doc, a1), { r: true, i: true, c: true });
-});
-
 const MIN = 60000;
-
-test('таймер: в начале всё по плану, 15 минут впереди', () => {
-  const s = P.prepStatus('defs', 0);
-  assert.strictEqual(s.left, 900);
-  assert.strictEqual(s.late, false);
-  assert.strictEqual(s.over, false);
-});
-
-test('таймер: застрял на фрейме дольше трёх минут — пора к участникам', () => {
-  const s = P.prepStatus('frame', 4 * MIN);
-  assert.strictEqual(s.late, true);
-  assert.match(s.label, /участник/i);
-  assert.strictEqual(P.prepStatus('actors', 4 * MIN).late, false);
-  assert.strictEqual(P.prepStatus('why:n9', 10 * MIN).late, false);
-  assert.strictEqual(P.prepStatus('gain:n3', 10 * MIN).late, true);
-  assert.strictEqual(P.prepStatus('clash', 14 * MIN).late, false);
-});
-
-test('таймер: после 15 минут время вышло, после 30 таймер прячется', () => {
-  const s = P.prepStatus('clash', 16 * MIN);
-  assert.strictEqual(s.over, true);
-  assert.strictEqual(s.left, 0);
-  assert.strictEqual(P.prepStatus('clash', 31 * MIN), null);
-  assert.strictEqual(P.prepStatus('defs', -5 * MIN), null);
-});
-
-const EXT_WEIGH = "Масштаб: весь рынок";
-const caseDoc = pos => {
-  const { doc } = motionDoc('policy', pos);
-  const s = doc.analysis.sections;
-  const team = P.teamOf(pos) || 'gov';
-  const rival = team === 'gov' ? 'opp' : 'gov';
-  P.addBlock(doc, { parents: [s.defs], text: 'Реклама: платные сообщения', q: '' });
-  P.addBlock(doc, { parents: [s.burden], text: 'Что запрет снизит вред', q: '' });
-  P.addBlock(doc, { parents: [s.frame], text: 'Дети видят рекламу каждый день', q: '' });
-  P.addBlock(doc, { parents: [s.mechanism], text: 'Штраф за нарушение', q: '' });
-  const args = ['Дети меньше покупают', 'Родителям легче', 'Меньше долгов'].map(text => P.addBlock(doc, { parents: [s[team]], text, q: '' }));
-  P.addBlock(doc, { parents: [args[0]], text: 'Нет соблазна', q: 'Почему правда?' });
-  P.addBlock(doc, { parents: [args[0]], text: 'Здоровее', q: 'К чему ведёт?' });
-  P.addBlock(doc, { parents: [args[0]], text: 'Критичность', q: 'Почему важнее?' });
-  const rivalArg = P.addBlock(doc, { parents: [s[rival]], text: 'Свобода слова', q: '' });
-  P.addBlock(doc, { parents: [rivalArg], text: 'Реклама не мнение', q: 'Чем ответить?' });
-  P.addBlock(doc, { parents: [s.clash], text: 'Свобода против здоровья', q: '' });
-  if (s.ext) {
-    const ext = P.addBlock(doc, { parents: [s.ext], text: 'Бизнес честнее', q: '' });
-    P.addBlock(doc, { parents: [ext], text: EXT_WEIGH, q: 'Почему важнее?' });
-  }
-  return doc;
-};
-const section = (text, head) => {
-  const start = text.indexOf(head);
-  assert.ok(start >= 0, `нет раздела ${head}`);
-  const rest = text.slice(start + head.length);
-  const end = rest.search(/\n#{1,2} /);
-  return end < 0 ? rest : rest.slice(0, end);
-};
-
-test('план речи ОП: первый спикер с определениями, фреймом и двумя аргументами', () => {
-  const text = P.speechPlan(caseDoc('og'), 'Реклама');
-  assert.ok(text.startsWith('---\ncssclasses: lt-speech\n---\n'));
-  assert.ok(text.includes('ЭП сожалеет о романтизации материнства'));
-  assert.ok(text.includes('ОП'));
-  assert.ok(text.includes('Что запрет снизит вред'));
-  const first = section(text, '## Первый спикер');
-  ['Реклама: платные сообщения', 'Дети видят рекламу каждый день', 'Штраф за нарушение', 'Дети меньше покупают', 'Родителям легче', 'Нет соблазна', 'Здоровее', 'Критичность'].forEach(s => assert.ok(first.includes(s), s));
-  assert.strictEqual(first.includes('Меньше долгов'), false);
-  assert.ok(first.includes('не заполнено'), 'пустое звено видно');
-  const second = section(text, '## Второй спикер');
-  ['Меньше долгов', 'Свобода слова', 'Реклама не мнение', 'Свобода против здоровья'].forEach(s => assert.ok(second.includes(s), s));
-});
-
-test('план речи ОО: первый спикер даёт линию и отвечает Правительству', () => {
-  const text = P.speechPlan(caseDoc('oo'), 'Реклама');
-  const first = section(text, '## Первый спикер');
-  assert.ok(first.includes('Реклама не мнение'));
-  assert.strictEqual(first.includes('Штраф за нарушение'), false, 'механизм говорит Правительство');
-});
-
-test('план речи ЗО: расширение у первого спикера, у второго только сравнение', () => {
-  const text = P.speechPlan(caseDoc('co'), 'Реклама');
-  const first = section(text, '## Первый спикер');
-  assert.ok(first.includes('Бизнес честнее'));
-  assert.ok(first.includes('Дети меньше покупают'), 'что скажет первый стол, чтобы не повторять');
-  const second = section(text, '## Второй спикер');
-  assert.ok(second.includes('Свобода против здоровья'));
-  assert.ok(second.includes('Без новых аргументов'));
-  assert.ok(second.includes(EXT_WEIGH), 'сравнение по своему расширению');
-});
-
-test('план речи без позиции: за обе стороны первого стола', () => {
-  const text = P.speechPlan(caseDoc(''), 'Реклама');
-  assert.ok(text.includes('# За Правительство'));
-  assert.ok(text.includes('# За Оппозицию'));
-});
 
 test('план речи пишется рядом с деревом', () => {
   assert.strictEqual(P.planPathFor('Дебаты/Реклама.tree'), 'Дебаты/Реклама — план речи.md');
@@ -1227,8 +674,8 @@ test('tr: английский перевод, русский как есть', 
 });
 
 test('tr подставляет значения на обоих языках', () => {
-  assert.strictEqual(inLang('en', () => P.tr('Ответ на {quote}', { quote: '«x»' })), 'Reply to «x»');
-  assert.strictEqual(P.tr('Ответ на {quote}', { quote: '«x»' }), 'Ответ на «x»');
+  assert.strictEqual(inLang('en', () => P.tr('Тренировка {stamp}', { stamp: '1' })), 'Practice 1');
+  assert.strictEqual(P.tr('Тренировка {stamp}', { stamp: '1' }), 'Тренировка 1');
 });
 
 test('неизвестная строка остаётся как есть', () => {
@@ -1260,8 +707,8 @@ test('английский интерфейс: в таблицах нет кир
 
 test('русский интерфейс: таблицы не тронуты', () => {
   const ru = P.localizedTables();
-  assert.strictEqual(ru.QUESTIONS[0], 'Что происходит?');
-  assert.strictEqual(ru.MOTION_TYPES.policy.name, 'Действие');
+  assert.strictEqual(ru.QUESTIONS[0], 'Почему это правда?');
+  assert.strictEqual(ru.POSITIONS[0][1], 'ОП');
 });
 
 test('у каждой строки tr() в коде есть английский перевод', () => {
@@ -1277,94 +724,6 @@ test('у каждой строки tr() в коде есть английски�
 test('в английском словаре нет кириллицы и пустых переводов', () => {
   const bad = Object.entries(P.EN).filter(([, en]) => !en || CYR.test(en)).map(([ru]) => ru);
   assert.deepStrictEqual(bad, []);
-});
-
-test('старое русское дерево работает в английском интерфейсе', () => {
-  const doc = caseDoc('og');
-  const arg = doc.nodes.find(n => n.text === 'Дети меньше покупают').id;
-  inLang('en', () => {
-    assert.deepStrictEqual(P.ricOf(doc, arg), { r: true, i: true, c: true });
-    const why = P.analysisSteps(doc).find(s => s.key === `why:${arg}`);
-    assert.strictEqual(why.q, 'Why is it true?');
-    assert.strictEqual(P.stepAnswers(doc, why).length, 1);
-  });
-});
-
-test('новое английское дерево работает в русском интерфейсе', () => {
-  const doc = inLang('en', () => {
-    const d = caseDoc('og');
-    const arg = d.nodes.find(n => n.text === 'Родителям легче').id;
-    P.addBlock(d, { parents: [arg], text: 'Less stress', q: P.tr('Почему правда?') });
-    return d;
-  });
-  const arg = doc.nodes.find(n => n.text === 'Родителям легче').id;
-  assert.strictEqual(doc.nodes.find(n => n.text === 'Less stress').q, 'Why is it true?');
-  assert.ok(P.ricOf(doc, arg).r);
-});
-
-test('английский план речи без кириллицы, кроме текста пользователя', () => {
-  const doc = inLang('en', () => {
-    const { doc: d } = motionDoc('policy', 'og');
-    const s = d.analysis.sections;
-    const a = P.addBlock(d, { parents: [s.gov], text: 'Kids buy less', q: '' });
-    P.addBlock(d, { parents: [a], text: 'No temptation', q: P.tr('Почему правда?') });
-    return d;
-  });
-  const md = inLang('en', () => P.speechPlan(doc, 'Tree 1'));
-  assert.deepStrictEqual(cyrillicIn(md.split('\n').filter(l => !l.includes('ЭП '))), []);
-  assert.match(md, /Kids buy less/);
-  assert.match(md, /Opening Government/);
-});
-
-test('английская резолюция распознаётся как дебаты', () => {
-  assert.strictEqual(P.detectKind('This House would ban cars'), 'debate');
-  assert.strictEqual(P.detectKind('THBT money is overrated'), 'debate');
-  assert.strictEqual(P.detectKind('TH, as a parent, would homeschool'), 'debate');
-  assert.strictEqual(P.detectKind('Should I move to Berlin?'), 'life');
-  assert.strictEqual(P.detectKind('The Krebs cycle'), '');
-  assert.strictEqual(P.detectKind('Thermodynamics'), '');
-});
-
-test('тип английской резолюции', () => {
-  assert.strictEqual(P.detectMotion('This House would ban cars'), 'policy');
-  assert.strictEqual(P.detectMotion('THW ban cars'), 'policy');
-  assert.strictEqual(P.detectMotion('This House regrets hustle culture'), 'regret');
-  assert.strictEqual(P.detectMotion('This House prefers a world without money'), 'prefer');
-  assert.strictEqual(P.detectMotion('This House supports remote work'), 'support');
-  assert.strictEqual(P.detectMotion('This House believes that art matters'), 'value');
-  assert.strictEqual(P.detectMotion('THBT art matters'), 'value');
-  assert.strictEqual(P.detectMotion('This House, as a doctor, would lie'), 'actor');
-});
-
-test('вид английского жизненного решения', () => {
-  assert.strictEqual(P.detectLife('Should I quit my job?'), 'yesno');
-  assert.strictEqual(P.detectLife('Should I go or not?'), 'yesno');
-  assert.strictEqual(P.detectLife('Berlin or Munich?'), 'choice');
-  assert.strictEqual(P.detectLife('Which laptop should I buy?'), 'choice');
-  assert.strictEqual(P.detectLife('How do I stop procrastinating?'), 'problem');
-  assert.strictEqual(P.detectLife("I can't wake up early"), 'problem');
-});
-
-test('разбор темы: свой вид, шесть разделов, без сторон', () => {
-  assert.strictEqual(P.kindOf('topic'), 'study');
-  const doc = makeDoc([], []);
-  const root = P.addBlock(doc, { parents: [], text: 'Цикл Кребса', q: '' });
-  P.buildSkeleton(doc, root, 'topic', 'og');
-  assert.deepStrictEqual(Object.keys(doc.analysis.sections), ['what', 'why', 'parts', 'examples', 'links', 'gaps']);
-  assert.strictEqual(doc.analysis.me, undefined);
-  assert.strictEqual(doc.analysis.pos, undefined);
-  assert.deepStrictEqual(P.analysisSteps(doc).map(s => s.key), ['what', 'why', 'parts', 'examples', 'links', 'gaps']);
-  assert.deepStrictEqual(titles(doc, root), ['Что это', 'Зачем это', 'Как устроено', 'Примеры', 'Связи', 'Что непонятно']);
-});
-
-test('разбор темы на английском', () => {
-  inLang('en', () => {
-    const doc = makeDoc([], []);
-    const root = P.addBlock(doc, { parents: [], text: 'The Krebs cycle', q: '' });
-    P.buildSkeleton(doc, root, 'topic');
-    assert.deepStrictEqual(titles(doc, root), ['What it is', 'Why it matters', 'How it works', 'Examples', 'Connections', 'Open questions']);
-    assert.strictEqual(P.analysisSteps(doc)[0].prompt, 'What is it?');
-  });
 });
 
 test('английский тренажёр: свои резолюции, папка и заметка', () => {

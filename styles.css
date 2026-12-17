@@ -189,32 +189,6 @@
   display: flex;
 }
 
-/* Звенья FRIC на своём аргументе: заполненная буква яркая, пустая приглушена */
-.lt-ric {
-  position: absolute;
-  top: -9px;
-  left: 6px;
-  display: flex;
-  gap: 1px;
-  padding: 1px 3px;
-  border-radius: 5px;
-  background: var(--lt-ink);
-  pointer-events: none;
-}
-
-.lt-ric-letter {
-  width: 13px;
-  color: #8a8470;
-  font-size: 10.5px;
-  font-weight: 800;
-  line-height: 15px;
-  text-align: center;
-}
-
-.lt-ric-letter.is-on {
-  color: var(--lt-yellow);
-}
-
 /* Заметка с планом речи: крупнее, чтобы читать с телефона во время речи */
 .markdown-preview-view.lt-speech,
 .markdown-source-view.lt-speech {
@@ -677,7 +651,7 @@ body.lt-nav-hidden .mobile-navbar {
   margin-bottom: 7px;
 }
 
-/* Заголовки разделов разбора */
+/* Заголовки разделов в деревьях прежних версий */
 
 .lt-node.lt-head {
   border: 1.5px solid var(--lt-yellow-line);
@@ -700,27 +674,28 @@ body.lt-nav-hidden .mobile-navbar {
   max-width: 158px;
 }
 
-/* Панель выбора вопроса и разбор резолюции */
+/* Панель вопросов: быстрые и свои */
 
-.lt-qpanel,
-.lt-wizard {
+/* Прокручиваются только вопросы: поле своего вопроса всегда видно над клавиатурой */
+.lt-qpanel {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 6;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   max-height: 72%;
   padding: 8px 10px calc(10px + var(--safe-area-inset-bottom, 0px));
-  overflow-y: auto;
   border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
   color: var(--text-normal);
 }
 
-.lt-qhead,
-.lt-wiz-head {
+.lt-qhead {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 2px;
@@ -733,8 +708,7 @@ body.lt-nav-hidden .mobile-navbar {
   font-weight: 700;
 }
 
-.lt-root .lt-qhead button.lt-btn,
-.lt-root .lt-wiz-head button.lt-btn {
+.lt-root .lt-qhead button.lt-btn {
   flex: 0 0 38px;
   width: 38px;
   height: 36px;
@@ -744,18 +718,28 @@ body.lt-nav-hidden .mobile-navbar {
 
 .lt-qgrid {
   display: grid;
+  min-height: 0;
+  overflow-y: auto;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
-.lt-root button.lt-qbtn {
+.lt-qrow {
+  position: relative;
   display: flex;
+}
+
+.lt-root .lt-qbtn {
+  display: flex;
+  flex: 1 1 auto;
+  box-sizing: border-box;
   align-items: center;
   justify-content: flex-start;
-  height: 44px;
-  padding: 0 10px;
-  overflow: hidden;
+  height: auto;
+  min-height: 44px;
+  padding: 6px 10px;
   border: 1px solid var(--background-modifier-border);
+  border-radius: var(--button-radius, 5px);
   background: var(--background-secondary);
   box-shadow: none;
   color: var(--text-normal);
@@ -765,8 +749,23 @@ body.lt-nav-hidden .mobile-navbar {
   white-space: normal;
 }
 
-.lt-root button.lt-qbtn.is-on,
-.lt-root button.lt-wiz-type.is-on {
+.lt-root .is-mine .lt-qbtn {
+  padding-right: 42px;
+  border-style: dashed;
+}
+
+.lt-root button.lt-btn.lt-qdel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 40px;
+  height: auto;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.lt-root button.lt-qbtn.is-on {
   border-color: var(--lt-yellow-line);
   background: var(--lt-yellow);
   color: var(--lt-ink);
@@ -790,15 +789,14 @@ body:not(.is-mobile) .lt-chip[data-n]::before {
   text-align: center;
 }
 
-.lt-qfoot,
-.lt-wiz-form {
+.lt-qfoot {
+  flex: none;
   display: flex;
   gap: 6px;
   margin: 8px 0 0;
 }
 
-.lt-root input.lt-qcustom,
-.lt-root input.lt-wiz-input {
+.lt-root input.lt-qcustom {
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
@@ -806,203 +804,10 @@ body:not(.is-mobile) .lt-chip[data-n]::before {
   font-size: 16px;
 }
 
-.lt-root button.lt-wiz-next {
-  margin-left: auto;
-}
-
-.lt-wiz-count {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Счётчик добавленного показан в подсказке поля ввода, эта строка остаётся для экранного доступа */
-.lt-wiz-added {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-  white-space: nowrap;
-}
-
-/* Своя сторона в шапке разбора: по нажатию её можно сменить */
-.lt-root button.lt-wiz-side {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  height: 36px;
-  margin-left: 6px;
-  padding: 0 6px 0 10px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 18px;
-  background: var(--background-secondary);
-  box-shadow: none;
-  color: var(--text-normal);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.lt-wiz-gap {
-  flex: 1 1 auto;
-}
-
-/* Таймер 15 минут подготовки: цифры не прыгают, при отставании он жёлтый */
-.lt-wiz-timer {
-  flex: none;
-  margin-left: 6px;
-  padding: 0 7px;
-  border-radius: 6px;
-  color: var(--text-muted);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  line-height: 26px;
-}
-
-.lt-wiz-timer.is-late {
-  background: var(--lt-yellow);
-  color: var(--lt-ink);
-}
-
-.lt-wiz-pace {
-  margin-bottom: 6px;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: rgba(255, 223, 79, 0.32);
-  color: var(--text-normal);
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-/* Критерии сравнения: нажатие начинает ответ этим словом */
-.lt-wiz-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.lt-root button.lt-wiz-chip {
-  height: 34px;
-  padding: 0 11px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 17px;
-  background: var(--background-secondary);
-  box-shadow: none;
-  color: var(--text-normal);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.lt-wiz-side-icon {
-  display: inline-flex;
-  color: var(--text-muted);
-}
-
-.lt-wiz-side-icon svg {
-  width: 14px;
-  height: 14px;
-}
-
-/* Вкладки вида разбора */
-.lt-wiz-kinds {
-  display: flex;
-  gap: 2px;
-  margin-bottom: 8px;
-  padding: 2px;
-  border-radius: 10px;
-  background: var(--background-secondary);
-}
-
-.lt-root button.lt-wiz-kind {
-  flex: 1 1 0;
-  height: 40px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.lt-root button.lt-wiz-kind.is-on {
-  background: var(--lt-yellow);
-  color: var(--lt-ink);
-}
-
-.lt-wiz-prompt {
-  margin-bottom: 3px;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.lt-wiz-hint {
-  color: var(--text-muted);
-  font-size: 13.5px;
-  line-height: 1.35;
-}
-
-.lt-wiz-types {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.lt-root button.lt-wiz-type {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
-  height: auto;
-  min-height: 52px;
-  padding: 7px 10px;
-  border: 1px solid var(--background-modifier-border);
-  background: var(--background-secondary);
-  box-shadow: none;
-  color: var(--text-normal);
-  text-align: left;
-  white-space: normal;
-}
-
-/* Нечётный последний вариант занимает всю строку: «Обе стороны», третий вид решения */
-.lt-root button.lt-wiz-type:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-.lt-wiz-type-name {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.lt-wiz-type-lead {
-  font-size: 12px;
-  line-height: 1.2;
-  opacity: 0.78;
-}
-
 .lt-root button.lt-strip-all {
   flex: 0 0 38px;
   width: 38px;
   height: 34px;
-}
-
-.lt-root button.lt-strip-analyze {
-  height: 34px;
-  margin-left: auto;
-  font-size: 13.5px;
-  font-weight: 700;
 }
 
 /* На ПК снизу справа лежит панель состояния Obsidian */
@@ -1023,18 +828,6 @@ body:not(.is-mobile) .lt-strip-chips {
 
 body:not(.is-mobile) .lt-qgrid {
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-}
-
-body:not(.is-mobile) .lt-wizard {
-  right: 14px;
-  bottom: 40px;
-  left: auto;
-  width: 430px;
-  max-width: calc(100% - 28px);
-  padding-bottom: 10px;
-  border: 1px solid var(--background-modifier-border);
-  border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
 }
 
 body:not(.is-mobile) .lt-pill {

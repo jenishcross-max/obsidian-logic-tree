@@ -2,35 +2,27 @@
 
 Think things through as a tree of questions, by tapping, on your phone or computer.
 
-Logic Tree lets you turn a decision, a study topic or a debate motion into a tree of blocks. Each arrow carries a question, such as *Why is this happening?*, *What does it lead to?* or *What should be done?*, so every new block answers the question above it. The plugin picks the next question for you, lays the tree out by itself and learns from your corrections.
+Write a claim, a decision or a thesis. Each arrow carries a question, so every new block answers the question above it. Answer one, press Enter, and the next question is already there.
 
-![A decision worked through in Logic Tree](docs/images/decision.jpg)
+![A debate argument worked through in Logic Tree](docs/images/tree.png)
 
 ## What you can do
 
-### Make a decision
-Tap **Guide** and choose **Decision**, then write your question, for example *Should I switch universities?* The plugin works out the kind of decision and walks you through it step by step:
+### Answer five quick questions
+1. Why is this true?
+2. Why does it matter?
+3. What will it lead to?
+4. Why can't it be solved another way?
+5. Why does it outweigh the other side's arguments?
 
-| Kind | Example | Steps |
-|---|---|---|
-| Yes or no | Should I…? | Goal, For, Against, Worst case, Decision |
-| Choose between options | Berlin or Munich? | What matters, Options with pros and cons of each, Decision |
-| Solve a problem | How do I stop procrastinating? | Problem, Causes, Ways, First step |
+They come up in this order along a branch, and a question you have already answered there is not suggested again. Pick any other one with a tap, or write two answers to the same question side by side.
 
-Pros show in yellow and cons in blue, so the balance is visible at a glance.
-
-### Study a topic
-Choose **Topic** and write the subject, for example *The Krebs cycle*. You answer six questions: what it is, why it matters, what it is made of, examples, connections, and what is still unclear. It works for exam prep, and also for explaining something to yourself before explaining it to others.
-
-![Studying a topic with the guide](docs/images/topic.png)
+### Add your own questions
+Tap the list-and-plus button at the bottom and write your own. Your questions belong to that tree only: they are saved inside its file and never show up in other trees. A new tree starts with the five quick questions and a clean list.
 
 ### Prepare a debate
-Choose **Debate** and write a motion, for example *This House would ban cars from city centres*. Logic Tree supports British Parliamentary positions (OG, OO, CG, CO):
-- Definitions, burden, frame, and the actors with what each gains or loses.
-- Each argument broken into *why it is true → example → impact → why it outweighs*.
-- Replies to the other side, and an extension for the closing benches.
-- A 15-minute prep timer.
-- **Speech plan** turns the tree into a note split by speaker.
+- Mark blocks as the other side's (blue) and tap **Reply** to answer them.
+- **Speech plan** turns the tree into a note: each claim with its questions and answers as a list.
 - **Debate practice** gives you a random motion, 15 minutes of guided prep and a 7-minute speech with time marks. Each session is saved as a note.
 
 ![Debate practice](docs/images/practice.png)
@@ -46,7 +38,7 @@ Choose **Debate** and write a motion, for example *This House would ban cars fro
 ## Getting started
 1. Install **Logic Tree** from *Settings → Community plugins → Browse* and enable it.
 2. Tap the **New tree** ribbon icon (on a phone it is in the menu at the bottom), or run the command **Logic Tree: New tree**.
-3. Type your first thought, or tap **Guide** to be walked through a decision, a topic or a motion.
+3. Type your first thought and press Enter: the first question is already on the arrow.
 
 Help is always available in the tab's ⋮ menu under **How to use**.
 
@@ -74,7 +66,8 @@ node --test tests/logic.test.js
 
 ## По-русски
 
-**Logic Tree** — деревья вопросов для решений, учёбы и дебатов на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
-- Кнопка **«Разбор»** проводит по шагам через решение («Стоит ли…», «Это или то», «Как решить проблему»), разбор темы или резолюцию в британском формате.
-- В дебатах есть таймер подготовки, план речи по спикерам и тренажёр с резолюциями.
+**Logic Tree** — деревья вопросов для дебатов, решений и учёбы на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
+- Пять быстрых вопросов подставляются по очереди: почему это правда, почему это важно, к чему приведёт, почему нельзя решить иначе, почему это важнее аргументов соперников.
+- Свои вопросы добавляются к конкретному дереву и в другие деревья не попадают.
+- Есть план речи заметкой и тренажёр дебатов с резолюциями.
 - Язык интерфейса меняется в *Настройки → Logic Tree → Язык*. Русский включается сам, если Obsidian на русском.
