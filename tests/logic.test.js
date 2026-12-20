@@ -293,14 +293,17 @@ test('у подписей отдельных веток есть пометка,
 
 const QUICK = [
   'Почему это правда?',
-  'Почему это важно?',
   'К чему это приведёт?',
+  'Почему это важно?',
   'Почему нельзя решить это другим способом?',
   'Почему это важнее, чем аргументы соперников?',
+  'Какой пример?',
+  'Что ответит соперник?',
 ];
 
-test('быстрых вопросов пять, в заданном порядке', () => {
+test('быстрых вопросов семь, в заданном порядке, у каждого есть короткое слово', () => {
   assert.deepStrictEqual(P.QUESTIONS, QUICK);
+  assert.deepStrictEqual(P.QUESTION_WORDS, ['Правда', 'Приведёт', 'Важно', 'Иначе', 'Важнее', 'Пример', 'Соперник']);
   assert.deepStrictEqual(P.questionList(P.parseDoc('')), QUICK);
 });
 
@@ -308,7 +311,7 @@ test('вопросы подставляются по очереди, после 
   const doc = P.parseDoc('');
   let id = P.addBlock(doc, { parents: [], text: 'Тезис', q: '' });
   const asked = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i <= QUICK.length; i++) {
     const q = P.nextQuestion(doc, [id]);
     asked.push(q);
     id = P.addBlock(doc, { parents: [id], text: `Ответ ${i}`, q });
@@ -369,6 +372,22 @@ test('старый файл: свои вопросы берутся со стр�
   assert.strictEqual(node(doc, 'b').q, 'Что происходит?', 'подпись на стрелке не меняется');
 });
 
+test('дерево прежней версии: вопросы на стрелках и порядок блоков после записи те же', () => {
+  const qs = ['', 'Почему это правда?', 'Почему это важно?', 'К чему это приведёт?', 'Например?', 'What does it mean?', 'Какой пример?', 'Кто платит?'];
+  const nodes = qs.map((q, i) => ({ id: `n${i}`, text: `t${i}`, q }));
+  const raw = { version: 2, nextId: 9, nodes, edges: nodes.slice(1).map((n, i) => [`n${i}`, n.id]), questions: ['Какой пример?', 'Кто платит?'] };
+  const saved = JSON.parse(P.fileText(P.parseFile(JSON.stringify(raw))));
+  assert.deepStrictEqual(saved.nodes, raw.nodes);
+  assert.deepStrictEqual(saved.edges, raw.edges);
+  // Свой вопрос, который теперь стал быстрым, в списке не повторяется, а на стрелке остаётся.
+  assert.deepStrictEqual(saved.questions, ['Кто платит?']);
+});
+
+test('новые быстрые вопросы есть на английском', () => {
+  assert.deepStrictEqual(inLang('en', () => P.QUESTIONS.slice(5)), ['What is an example?', 'What will the opponent say?']);
+  assert.deepStrictEqual(inLang('en', () => P.QUESTION_WORDS), ['True', 'Leads to', 'Matters', 'Other way', 'Outweighs', 'Example', 'Opponent']);
+});
+
 test('убранный свой вопрос не возвращается со стрелки', () => {
   const doc = P.parseDoc(JSON.stringify({ version: 2, nodes: [{ id: 'a', text: 'a', q: '' }, { id: 'b', text: 'b', q: 'Кто платит?' }], edges: [['a', 'b']], questions: [] }));
   assert.deepStrictEqual(doc.questions, []);
@@ -386,20 +405,109 @@ test('данные «Разбора» прежних версий и загол�
   assert.strictEqual(node(doc, 'b').h, true);
 });
 
-test('план речи: вопросы и ответы списком, соперник помечен, общий блок один раз', () => {
-  const doc = makeDoc(
-    [{ id: 't', text: 'Тезис', q: '' }, { id: 'a', text: 'Потому что', q: QUICK[0] }, { id: 'b', text: 'Важно', q: QUICK[1] }, { id: 'c', text: 'Возражение', q: '', side: 'o' }, { id: 'd', text: 'Общий', q: '' }],
-    [['t', 'a'], ['a', 'b'], ['t', 'c'], ['b', 'd'], ['c', 'd']],
-  );
-  const text = P.speechPlan(doc, 'Дерево 1');
-  assert.ok(text.startsWith('---\ncssclasses: lt-speech\n---\n'));
-  assert.ok(text.includes('## Тезис\n\n- **Почему это правда?** Потому что\n\t- **Почему это важно?** Важно\n\t- Общий\n- Возражение _(оппонент)_\n'), text);
-  assert.strictEqual(text.split('Общий').length, 2);
+// Блоки «id: вопрос» в порядке дерева: [id, вопрос, родители, сторона].
+const planDoc = rows => makeDoc(rows.map(([id, q, , side]) => ({ id, text: `текст ${id}`, q, ...(side ? { side } : {}) })), rows.flatMap(([id, , parents]) => (parents || []).map(p => [p, id])));
+const planBody = doc => P.speechPlan(doc, 'x').split('\n').slice(6).join('\n').trim();
+const [WHY, LEAD, MATTER, ALT, WEIGH, EXAMPLE, THEIRS] = QUICK;
+
+test('план речи: цепочка встаёт в порядок речи, сравнение после аргумента', () => {
+  const doc = planDoc([['t', ''], ['a', WHY, ['t']], ['b', LEAD, ['a']], ['c', MATTER, ['b']], ['d', ALT, ['c']], ['e', WEIGH, ['d']], ['f', EXAMPLE, ['e']]]);
+  assert.strictEqual(planBody(doc), [
+    '## текст t', '',
+    `- **${WHY}** текст a`, `- **${EXAMPLE}** текст f`, `- **${LEAD}** текст b`, `- **${MATTER}** текст c`, '',
+    `### ${ALT}`, '', '- текст d', '',
+    `### ${WEIGH}`, '', '- текст e',
+  ].join('\n'));
 });
 
-test('план речи: цепочка без развилок идёт ровным списком', () => {
-  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'b', text: 'b', q: QUICK[1] }, { id: 'c', text: 'c', q: QUICK[2] }], [['t', 'a'], ['a', 'b'], ['b', 'c']]);
-  assert.ok(P.speechPlan(doc, 'x').includes('- **Почему это правда?** a\n- **Почему это важно?** b\n- **К чему это приведёт?** c\n'));
+test('план речи: несколько аргументов по номерам, сравнения подписаны и стоят в конце', () => {
+  const doc = planDoc([
+    ['t', ''],
+    ['a', WHY, ['t']], ['a2', LEAD, ['a']], ['a3', ALT, ['a2']],
+    ['b', WHY, ['t']], ['b1', WHY, ['b']], ['b2', 'Кто платит?', ['b1']], ['b3', WEIGH, ['b']],
+    ['m', MATTER, ['t']], ['w', WEIGH, ['t']],
+  ]);
+  assert.strictEqual(planBody(doc), [
+    '## текст t', '',
+    '### Аргумент 1', '', `- **${WHY}** текст a`, `- **${LEAD}** текст a2`, '',
+    '### Аргумент 2', '', `- **${WHY}**`, '\t- текст b', '\t- текст b1', '\t\t- **Кто платит?** текст b2', `- **${MATTER}** текст m`, '',
+    `### ${ALT}`, '', '- **Аргумент 1:** текст a3', '',
+    `### ${WEIGH}`, '', '- **Аргумент 2:** текст b3', '- текст w',
+  ].join('\n'));
+});
+
+test('план речи: соперник и ответы ему собраны в «Отбивке»', () => {
+  const doc = planDoc([
+    ['t', ''],
+    ['a', WHY, ['t']],
+    ['o', 'Что скажут родители?', ['a'], 'o'], ['r', 'Чем ответить?', ['o']], ['r2', WHY, ['r']],
+    ['q', THEIRS, ['a']], ['q2', '', ['q']],
+    ['b', LEAD, ['a']], ['s', '', ['b', 'o']],
+    ['x', '', null, 'o'],
+  ]);
+  assert.strictEqual(planBody(doc), [
+    '## текст t', '',
+    `- **${WHY}** текст a`, `- **${LEAD}** текст b`, '\t- текст s', '',
+    '## Отбивка', '',
+    '- **Соперник. Что скажут родители?** текст o', '\t- **Ответ:** текст r', `\t\t- **${WHY}** текст r2`,
+    '- **Соперник:** текст q', '\t- **Ответ:** текст q2',
+    '- **Соперник:** текст x',
+  ].join('\n'));
+});
+
+test('план речи: вопросы прежних версий и английские вопросы попадают на свои места', () => {
+  const doc = planDoc([['t', ''], ['a', 'К чему это приводит?', ['t']], ['b', 'For example?', ['a']], ['c', 'Why is this true?', ['b']]]);
+  assert.strictEqual(planBody(doc), ['## текст t', '', '- **Why is this true?** текст c', '- **For example?** текст b', '- **К чему это приводит?** текст a'].join('\n'));
+});
+
+test('план речи: каждый блок попадает в план ровно один раз', () => {
+  let seed = 7;
+  const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % n; };
+  const qs = ['', 'Чем ответить?', 'Кто платит?', ...QUICK];
+  for (let run = 0; run < 400; run++) {
+    const rows = [];
+    for (let i = 0; i < 2 + rnd(14); i++) {
+      const parents = i && rnd(8) ? [...new Set([rnd(i), ...(rnd(4) ? [] : [rnd(i)])])].map(x => `b${x}b`) : [];
+      rows.push([`b${i}b`, parents.length ? qs[rnd(qs.length)] : '', parents, rnd(4) ? '' : 'o']);
+    }
+    const text = planBody(planDoc(rows));
+    rows.forEach(([id]) => assert.strictEqual(text.split(`текст ${id}`).length, 2, `${id}\n${JSON.stringify(rows)}\n${text}`));
+  }
+});
+
+test('время речи: 130 слов в минуту, больше семи минут помечено', () => {
+  const words = n => Array(n).fill('слово').join(' ');
+  assert.strictEqual(P.speechTime(words(867)), '**≈ 6:40 из 7:00** (слов: 867, темп 130 в минуту)');
+  assert.ok(P.speechTime(words(910)).startsWith('**≈ 7:00 из 7:00**'));
+  assert.strictEqual(P.speechTime(words(975)), '⚠️ **≈ 7:30 из 7:00, не укладывается: лишние 0:30** (слов: 975, темп 130 в минуту)');
+  assert.ok(P.speechTime('- **Почему-то** 100 слов, да?').includes('слов: 4'));
+});
+
+test('план речи: время стоит сразу под пометкой о сборке', () => {
+  const text = P.speechPlan(planDoc([['t', ''], ['a', WHY, ['t']]]), 'Дерево 1');
+  assert.ok(text.startsWith('---\ncssclasses: lt-speech\n---\n> Собрано из дерева «Дерево 1».'));
+  assert.match(text, /\n\n\*\*≈ 0:03 из 7:00\*\* \(слов: 7, темп 130 в минуту\)\n\n## текст t\n/);
+});
+
+test('план всех вкладок: по порядку, у каждой заголовок и своё время', () => {
+  const boards = [{ name: 'ОП', doc: planDoc([['t', '']]) }, { name: 'ОО', doc: P.parseDoc('') }, { name: 'ЗП', doc: planDoc([['z', ''], ['y', WHY, ['z']]]) }];
+  const text = P.allSpeechPlans(boards, 'Тема');
+  assert.deepStrictEqual(text.match(/^#{1,2} .*/gm), ['# ОП', '## текст t', '# ОО', '# ЗП', '## текст z']);
+  assert.strictEqual(text.match(/из 7:00/g).length, 2);
+  assert.ok(text.includes('# ОО\n\n_Здесь пока пусто_\n'));
+  assert.strictEqual(text.split('cssclasses').length, 2);
+  assert.ok(P.allSpeechPlans([{ name: '', doc: planDoc([['t', '']]) }], 'Тема').includes('\n# Тема\n'));
+  assert.strictEqual(P.allPlansPathFor('a/Тема.tree'), 'a/Тема — план речи всех вкладок.md');
+});
+
+test('английский план речи без кириллицы', () => {
+  const rows = [['t', ''], ['a', 'Why is this true?', ['t']], ['b', 'Why is this true?', ['t']], ['c', "Why can't it be solved another way?", ['b']], ['o', '', ['a'], 'o'], ['r', '', ['o']]];
+  const doc = planDoc(rows);
+  doc.nodes.forEach(n => { n.text = `text ${n.id}`; });
+  const text = inLang('en', () => P.allSpeechPlans([{ name: 'For', doc }, { name: 'Against', doc: P.parseDoc('') }], 'Topic'));
+  assert.deepStrictEqual(cyrillicIn(text), []);
+  assert.match(text, /### Argument 2\n/);
+  assert.match(text, /## Rebuttal\n\n- \*\*Opponent:\*\* text o\n\t- \*\*Answer:\*\* text r/);
 });
 
 // Текст в блоке

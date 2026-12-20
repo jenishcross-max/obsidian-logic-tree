@@ -1,9 +1,9 @@
 {
   "id": "logic-tree",
   "name": "Logic Tree",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "minAppVersion": "1.6.0",
-  "description": "Build arguments and decisions as a tree of questions and answers. Five quick questions, your own questions for each tree, automatic layout, made for phone and desktop.",
+  "description": "Build arguments and decisions as a tree of questions and answers. Seven quick questions, your own questions for each tree, automatic layout, made for phone and desktop.",
   "author": "jenishcross-max",
   "authorUrl": "https://github.com/jenishcross-max",
   "isDesktopOnly": false

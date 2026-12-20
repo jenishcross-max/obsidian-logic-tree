@@ -109,7 +109,7 @@ async function step(name, fn) {
 }
 
 async function key(k, modifiers = 0) {
-  const codes = { Enter: [13, 'Enter', '\r'], Tab: [9, 'Tab'], Escape: [27, 'Escape'], z: [90, 'KeyZ'], Delete: [46, 'Delete'], 2: [50, 'Digit2', '2'], 3: [51, 'Digit3', '3'] };
+  const codes = { Enter: [13, 'Enter', '\r'], Tab: [9, 'Tab'], Escape: [27, 'Escape'], z: [90, 'KeyZ'], Delete: [46, 'Delete'], 1: [49, 'Digit1', '1'], 2: [50, 'Digit2', '2'], 7: [55, 'Digit7', '7'], 8: [56, 'Digit8', '8'], 3: [51, 'Digit3', '3'] };
   const [vk, code, char] = codes[k];
   const text = modifiers ? undefined : char;
   await send('Input.dispatchKeyEvent', { type: text ? 'keyDown' : 'rawKeyDown', key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers, ...(text ? { text, unmodifiedText: text } : {}) });
@@ -187,11 +187,33 @@ const panel = () => ev(`(() => {
 })()`);
 const QUICK = [
   'Почему это правда?',
-  'Почему это важно?',
   'К чему это приведёт?',
+  'Почему это важно?',
   'Почему нельзя решить это другим способом?',
   'Почему это важнее, чем аргументы соперников?',
+  'Какой пример?',
+  'Что ответит соперник?',
 ];
+const WORDS = ['Правда', 'Приведёт', 'Важно', 'Иначе', 'Важнее', 'Пример', 'Соперник'];
+// Кнопки вопросов в полосе: что написано, сколько строк, не вылезает ли что-нибудь.
+const strip = () => ev(`(() => {
+  const s = ltFind('.lt-strip');
+  const r = s.getBoundingClientRect();
+  const shown = [...s.querySelectorAll('button')].filter(b => b.offsetParent);
+  const chips = shown.filter(b => b.classList.contains('lt-chip'));
+  const rows = list => new Set(list.map(b => Math.round(b.getBoundingClientRect().top))).size;
+  return {
+    words: chips.map(b => b.textContent),
+    numbers: chips.slice(0, 7).map(b => getComputedStyle(b, '::before').content.replace(/"/g, '')),
+    labels: chips.slice(0, 7).map(b => b.getAttribute('aria-label')),
+    quickRows: rows(chips.slice(0, 7)),
+    rows: rows(shown),
+    inside: shown.every(b => { const x = b.getBoundingClientRect(); return x.left >= r.left && x.right <= r.right + 0.5 && x.top >= r.top && x.bottom <= r.bottom + 0.5; }),
+    cut: chips.slice(0, 7).filter(b => b.firstChild.scrollWidth > b.firstChild.clientWidth + 1).map(b => b.textContent),
+    noScroll: s.scrollWidth <= s.clientWidth + 1 && s.scrollHeight <= s.clientHeight + 1,
+    height: r.height,
+  };
+})()`);
 // Печатает свой вопрос в открытой панели и добавляет его плюсом.
 const ownQuestion = async t => {
   await tapIn('.lt-qcustom', undefined, 'поле своего вопроса');
@@ -450,6 +472,11 @@ const keyboard = async open => {
   await step('ПК: вопросы над полем ввода видны все, строка переносится', async () => {
     const g = await ev(`(() => { const c = ltFind('.lt-strip-chips'); const r = ltRoot().getBoundingClientRect(); return { fits: c.scrollWidth <= c.clientWidth + 1, inside: [...c.children].every(b => b.getBoundingClientRect().right <= r.right + 1) }; })()`);
     assert.ok(g.fits && g.inside, JSON.stringify(g));
+    const s = await strip();
+    assert.deepStrictEqual(s.words, [...WORDS, 'Свой…']);
+    assert.deepStrictEqual(s.numbers, ['1', '2', '3', '4', '5', '6', '7']);
+    assert.deepStrictEqual(s.labels, QUICK.map((q, i) => `${q} (Alt+${i + 1})`));
+    assert.ok(s.rows <= 2 && s.inside && !s.cut.length, JSON.stringify(s));
   });
   const second = await ev(`ltView().stripList[1]`);
   await key('2', 1);
@@ -458,7 +485,37 @@ const keyboard = async open => {
     assert.strictEqual(s.edit.q, second);
     assert.ok(s.focused);
   });
+  await key('2');
+  await step('ПК: цифра во время ввода остаётся текстом', async () => {
+    const s = await state();
+    assert.strictEqual(s.edit.value, '2');
+    assert.strictEqual(s.edit.q, second);
+  });
   await key('Escape');
+  await key('8');
+  await step('ПК: цифра 8 у выбранного блока ничего не делает', async () => {
+    const s = await state();
+    assert.strictEqual(s.edit, null);
+    assert.strictEqual(s.sel, 'Блок на ПК');
+  });
+  await key('7');
+  await step('ПК: цифра у выбранного блока начинает под ним блок с этим вопросом', async () => {
+    const s = await state();
+    assert.deepStrictEqual(s.edit.parents, ['Блок на ПК']);
+    assert.strictEqual(s.edit.q, QUICK[6]);
+    assert.strictEqual(s.edit.value, '', 'сама цифра в текст не попадает');
+    assert.ok(s.focused);
+    await shot('01d-desktop-digit');
+  });
+  await type('Скажет, что это дорого');
+  await key('Enter');
+  await key('Escape');
+  await step('ПК: блок по цифре сохранён с полным вопросом на стрелке', async () => {
+    const b = await blockData('Скажет, что это дорого');
+    assert.strictEqual(b.q, QUICK[6]);
+    assert.deepStrictEqual(b.parents, ['Блок на ПК']);
+    assert.ok(await ev(`!!ltFind('.lt-label', ${JSON.stringify(QUICK[6])})`));
+  });
   await shot('01-desktop');
   await ev(`app.commands.executeCommandById('logic-tree:export-pdf')`);
   await sleep(3000);
@@ -509,8 +566,22 @@ const keyboard = async open => {
   await key('Enter');
   await step('Очередь вопросов продолжается, выбранный виден в строке', async () => {
     assert.strictEqual((await state()).edit.q, QUICK[2]);
-    const g = await ev(`(() => { const c = ltFind('.lt-chip.is-on').getBoundingClientRect(); const r = ltFind('.lt-strip-chips').getBoundingClientRect(); return { left: c.left - r.left, width: r.width }; })()`);
-    assert.ok(g.left >= -1 && g.left < g.width / 2, JSON.stringify(g));
+    assert.strictEqual(await ev(`ltFind('.lt-chip.is-on').textContent`), WORDS[2]);
+  });
+  await step('Телефон: все вопросы с номерами в двух строках, без прокрутки', async () => {
+    for (const width of [393, 360]) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 780, deviceScaleFactor: 2, mobile: true });
+      await sleep(400);
+      const s = await strip();
+      await shot(`03b-strip-${width}`);
+      // На узком экране «Свой…» спрятан: свой вопрос пишется в панели «Все вопросы».
+      assert.deepStrictEqual(s.words, width > 385 ? [...WORDS, 'Свой…'] : WORDS);
+      assert.deepStrictEqual(s.numbers, ['1', '2', '3', '4', '5', '6', '7']);
+      assert.deepStrictEqual(s.labels, QUICK);
+      assert.ok(s.rows === 2 && s.inside && s.noScroll && !s.cut.length, `${width}: ${JSON.stringify(s)}`);
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width: 393, height: 780, deviceScaleFactor: 2, mobile: true });
+    await sleep(400);
   });
   await chip(QUICK[1]);
   await step('Вопрос меняется одним нажатием, клавиатура остаётся', async () => {
@@ -532,8 +603,8 @@ const keyboard = async open => {
   await step('Во время ввода панель вопросов открывается, клавиатура остаётся', async () => {
     const p = await panel();
     assert.ok(p.shown && p.inside && p.onScreen, JSON.stringify(p));
-    assert.strictEqual(p.count, 5);
-    assert.strictEqual(p.badge, 'none', 'на телефоне цифр нет');
+    assert.strictEqual(p.count, QUICK.length);
+    assert.strictEqual(p.badge, '"1"', 'номера есть и на телефоне');
     assert.ok((await state()).focused);
     await shot('02b-mobile-questions');
   });
@@ -949,7 +1020,7 @@ const keyboard = async open => {
   });
   await tapBlock('Старый блок');
   await handle('below');
-  await step('В старом дереве подпись прежняя, а новые вопросы из пяти', async () => {
+  await step('В старом дереве подпись прежняя, а новые вопросы из быстрых', async () => {
     assert.strictEqual((await state()).edit.q, QUICK[0]);
     assert.deepStrictEqual(await ev(`ltView().stripList`), QUICK);
   });
@@ -971,7 +1042,7 @@ const keyboard = async open => {
     assert.strictEqual(await ev(`!!ltFind('button', 'Разбор') || !!ltRoot().querySelector('.lt-wizard')`), false);
   });
   await tapIn('.lt-strip-all', undefined, 'Все вопросы');
-  await step('Ещё до тезиса видны вопросы дерева: пять быстрых', async () => {
+  await step('Ещё до тезиса видны вопросы дерева: семь быстрых', async () => {
     const p = await panel();
     assert.ok(p.shown && p.onScreen && p.noScroll, JSON.stringify(p));
     assert.deepStrictEqual(p.list, QUICK);
@@ -982,8 +1053,9 @@ const keyboard = async open => {
   await ownQuestion('Лишний вопрос');
   await step('Свои вопросы добавляются подряд, панель не закрывается', async () => {
     const p = await panel();
-    assert.ok(p.shown && p.inside && p.onScreen, JSON.stringify(p));
+    assert.ok(p.shown && p.onScreen, JSON.stringify(p));
     assert.deepStrictEqual(p.list, [...QUICK, 'Кто за это заплатит?', 'Что скажут родители?', 'Лишний вопрос']);
+    assert.ok(await ev(`(() => { const b = [...ltRoot().querySelectorAll('.lt-qbtn')].pop().getBoundingClientRect(); const g = ltFind('.lt-qgrid').getBoundingClientRect(); return b.top >= g.top - 1 && b.bottom <= g.bottom + 1; })()`), 'только что добавленный вопрос виден');
     await shot('12a-own-questions');
   });
   await tapIn('.lt-qdel', 'Убрать вопрос «Лишний вопрос»', 'крестик');
@@ -1007,13 +1079,13 @@ const keyboard = async open => {
   });
   await type('Реклама вредит детям');
   await key('Enter');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < QUICK.length; i++) {
     const { edit } = await state();
     assert.strictEqual(edit.q, QUICK[i]);
     await type(`Ответ ${i + 1}`);
     await key('Enter');
   }
-  await step('После пяти быстрых подставляются свои вопросы', async () => {
+  await step('После быстрых подставляются свои вопросы', async () => {
     assert.strictEqual((await state()).edit.q, 'Кто за это заплатит?');
   });
   await type('Магазины');
@@ -1111,8 +1183,9 @@ const keyboard = async open => {
     const planPath = ownFile.replace(/\.tree$/, ' — план речи.md');
     assert.strictEqual(await ev(`app.workspace.getActiveFile().path`), planPath);
     const text = fs.readFileSync(path.join(VAULT, planPath), 'utf8');
-    assert.ok(text.includes('## Реклама вредит детям\n\n- **Почему это правда?** Ответ 1\n- **Почему это важно?** Ответ 2'), text.slice(0, 400));
-    assert.ok(text.includes('**Что скажут родители?** Поддержат _(оппонент)_'));
+    assert.ok(text.includes('## Реклама вредит детям\n\n- **Почему это правда?** Ответ 1\n- **Какой пример?** Ответ 6\n- **К чему это приведёт?** Ответ 2'), text.slice(0, 400));
+    assert.ok(text.includes('## Отбивка\n\n- **Соперник:** Ответ 7\n\t- **Ответ. Кто за это заплатит?** Магазины\n\t\t- **Соперник. Что скажут родители?** Поддержат\n\t\t\t- **Ответ:** Это не доказано'), text);
+    assert.match(text, /\n\*\*≈ 0:\d\d из 7:00\*\* \(слов: \d+, темп 130 в минуту\)\n/);
     assert.ok(await ev(`!!document.querySelector('.workspace-leaf.mod-active .markdown-preview-view.lt-speech')`), 'режим чтения с крупным шрифтом');
     assert.ok(await ev(`[...document.querySelectorAll('.workspace-leaf.mod-active .lt-speech .metadata-container')].every(m => !m.offsetParent)`), 'служебные свойства спрятаны');
     await shot('23-speech-plan');
@@ -1511,6 +1584,31 @@ const keyboard = async open => {
   await ev(`app.workspace.getLeaf(true).openFile(app.vault.getAbstractFileByPath(${JSON.stringify(bothFile)}))`);
   await sleep(900);
   await ev(PAGE_HELPERS);
+  await step('План всех вкладок: одна заметка, по заголовку на вкладку', async () => {
+    const c = await paneMenu('План речи всех вкладок');
+    await tap(c.x, c.y);
+    await sleep(1500);
+    const rel = bothFile.replace(/\.tree$/, ' — план речи всех вкладок.md');
+    assert.strictEqual(await ev(`app.workspace.getActiveFile().path`), rel);
+    const note = fs.readFileSync(path.join(VAULT, rel), 'utf8');
+    assert.deepStrictEqual(note.match(/^#{1,2} .*/gm), ['# Правительство', '## Надо запретить машины в центре', '# Оппозиция', '## Запрет навредит магазинам']);
+    await shot('tabs-4-all-plans');
+  });
+  await ev(`app.workspace.getLeaf(true).openFile(app.vault.getAbstractFileByPath(${JSON.stringify(bothFile)}))`);
+  await sleep(900);
+  await ev(PAGE_HELPERS);
+  await step('Команда «План речи всех вкладок» собирает ту же заметку заново', async () => {
+    const rel = bothFile.replace(/\.tree$/, ' — план речи всех вкладок.md');
+    const before = fs.readFileSync(path.join(VAULT, rel), 'utf8');
+    fs.writeFileSync(path.join(VAULT, rel), 'старое');
+    await sleep(600);
+    await ev(`app.commands.executeCommandById('logic-tree:speech-plan-all')`);
+    await sleep(1500);
+    assert.strictEqual(fs.readFileSync(path.join(VAULT, rel), 'utf8'), before);
+  });
+  await ev(`app.workspace.getLeaf(true).openFile(app.vault.getAbstractFileByPath(${JSON.stringify(bothFile)}))`);
+  await sleep(900);
+  await ev(PAGE_HELPERS);
   await step('При новом открытии файла видна последняя вкладка', async () => {
     assert.deepStrictEqual(await tabs(), ['Правительство', 'Оппозиция*']);
     assert.deepStrictEqual((await state()).nodes, ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']);
@@ -1545,9 +1643,12 @@ const keyboard = async open => {
   await type('Cities should ban private cars downtown');
   await key('Enter');
   const EN_QUICK = await ev(`ltView().stripList`);
-  await step('English: five quick questions', async () => {
-    assert.deepStrictEqual(EN_QUICK, ['Why is this true?', 'Why does it matter?', 'What will it lead to?', "Why can't it be solved another way?", "Why does it outweigh the other side's arguments?"]);
+  await step('English: seven quick questions, two rows of buttons', async () => {
+    assert.deepStrictEqual(EN_QUICK, ['Why is this true?', 'What will it lead to?', 'Why does it matter?', "Why can't it be solved another way?", "Why does it outweigh the other side's arguments?", 'What is an example?', 'What will the opponent say?']);
     assert.deepStrictEqual(await cyrillicOnScreen(), []);
+    const bar = await strip();
+    assert.deepStrictEqual(bar.words, ['True', 'Leads to', 'Matters', 'Other way', 'Outweighs', 'Example', 'Opponent', 'Own…']);
+    assert.ok(bar.rows === 2 && bar.inside && !bar.cut.length, JSON.stringify(bar));
   });
   await type('Most trips downtown are short');
   await beside();
@@ -1584,7 +1685,7 @@ const keyboard = async open => {
     const c = await paneMenu('How to use');
     await tap(c.x, c.y);
     await sleep(300);
-    assert.ok(await ev(`ltFind('.lt-help').textContent.includes('five quick questions')`));
+    assert.ok(await ev(`ltFind('.lt-help').textContent.includes('seven quick questions')`));
     assert.deepStrictEqual(await cyrillicOnScreen(), []);
     await tapIn('.lt-help-close', undefined, 'Close help');
   });

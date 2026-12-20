@@ -441,17 +441,14 @@ body.lt-nav-hidden .mobile-navbar {
 .lt-strip-chips {
   display: flex;
   flex: 1 1 auto;
+  flex-wrap: wrap;
   gap: 6px;
   min-width: 0;
-  overflow-x: auto;
-}
-
-.lt-strip-chips::-webkit-scrollbar {
-  display: none;
 }
 
 .lt-root button.lt-chip {
   flex: none;
+  max-width: 100%;
   height: 34px;
   padding: 0 11px;
   border: 1px solid var(--background-modifier-border);
@@ -461,6 +458,16 @@ body.lt-nav-hidden .mobile-navbar {
   color: var(--text-normal);
   font-size: 13px;
   white-space: nowrap;
+}
+
+.lt-chip-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Полный текст своего вопроса виден на стрелке и в подсказке */
+.lt-root button.lt-chip.is-own {
+  max-width: 220px;
 }
 
 .lt-root button.lt-chip.is-on {
@@ -832,8 +839,8 @@ body.lt-nav-hidden .mobile-navbar {
   font-weight: 700;
 }
 
-body:not(.is-mobile) .lt-qbtn[data-n]::before,
-body:not(.is-mobile) .lt-chip[data-n]::before {
+.lt-qbtn[data-n]::before,
+.lt-chip[data-n]::before {
   content: attr(data-n);
   display: inline-block;
   flex: none;
@@ -881,9 +888,56 @@ body:not(.is-mobile) .lt-strip {
   align-items: flex-start;
 }
 
-body:not(.is-mobile) .lt-strip-chips {
+/* На телефоне кнопки полосы стоят в одном ряду с вопросами: так семь слов, «Свой…» и «Рядом» занимают две строки. */
+body.is-mobile .lt-strip {
   flex-wrap: wrap;
-  overflow: visible;
+  max-height: 168px;
+  overflow: hidden auto;
+}
+
+body.is-mobile .lt-strip-chips {
+  display: contents;
+}
+
+body.is-mobile .lt-root button.lt-chip {
+  flex: 1 0 auto;
+  padding: 0 6px;
+}
+
+/* Жирное слово шире обычного, и выбор вопроса переставлял бы строки */
+body.is-mobile .lt-root button.lt-chip.is-on {
+  font-weight: var(--input-font-weight, 500);
+}
+
+body.is-mobile .lt-root button.lt-strip-all {
+  flex-basis: 36px;
+  width: 36px;
+}
+
+body.is-mobile .lt-chip[data-n]::before {
+  width: auto;
+  margin-right: 4px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+}
+
+body.is-mobile .lt-root button.lt-strip-beside {
+  padding: 0 8px;
+}
+
+/* На узком экране третья строка не нужна: поле своего вопроса есть и в панели «Все вопросы» */
+@media (max-width: 385px) {
+  body.is-mobile .lt-root button.lt-chip-custom {
+    display: none;
+  }
+}
+
+/* Свои вопросы идут после «Рядом», чтобы кнопка не уезжала вниз */
+body.is-mobile .lt-root button.lt-chip.is-own {
+  order: 1;
+  flex: 0 1 auto;
+  max-width: 48%;
 }
 
 body:not(.is-mobile) .lt-qgrid {

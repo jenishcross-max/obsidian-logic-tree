@@ -12,6 +12,16 @@ const EN = {
   "К чему это приведёт?": "What will it lead to?",
   "Почему нельзя решить это другим способом?": "Why can't it be solved another way?",
   "Почему это важнее, чем аргументы соперников?": "Why does it outweigh the other side's arguments?",
+  "Какой пример?": "What is an example?",
+  "Что ответит соперник?": "What will the opponent say?",
+  // Короткие слова на кнопках быстрых вопросов
+  "Правда|кнопка": "True",
+  "Приведёт|кнопка": "Leads to",
+  "Важно|кнопка": "Matters",
+  "Иначе|кнопка": "Other way",
+  "Важнее|кнопка": "Outweighs",
+  "Пример|кнопка": "Example",
+  "Соперник|кнопка": "Opponent",
   // Вопросы прежних версий: по ним узнаются стрелки старых деревьев
   "Что происходит?": "What is happening?",
   "Почему так происходит?": "Why is this happening?",
@@ -95,6 +105,16 @@ const EN = {
 
   // План речи
   "план речи": "speech plan",
+  "план речи всех вкладок": "speech plan for all tabs",
+  "Аргумент {n}": "Argument {n}",
+  "Аргумент {n}:": "Argument {n}:",
+  "Отбивка": "Rebuttal",
+  "Соперник": "Opponent",
+  "Ответ": "Answer",
+  "≈ {time} из {limit}": "≈ {time} of {limit}",
+  "слов: {words}, темп {pace} в минуту": "{words} words at {pace} per minute",
+  "не укладывается: лишние {extra}": "too long by {extra}",
+  "_Здесь пока пусто_": "_Nothing here yet_",
   "> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.": "> Built from the tree “{title}”. Edit the tree: changes made here are lost on the next build.",
   "_не заполнено_": "_not filled in_",
   "Почему правда": "Why it is true",
@@ -195,7 +215,7 @@ const EN = {
   "Ещё": "More",
   "Сейчас блок оппонента, сделать своим": "Opponent's block now; make it yours",
   "Сейчас мой блок, сделать блоком оппонента": "Your block now; make it the opponent's",
-  "Свой…": "Custom…",
+  "Свой…": "Own…",
   "Следующий блок": "Next block",
   "Главный тезис": "Main idea",
   "Текст блока": "Block text",
@@ -214,6 +234,7 @@ const EN = {
   "Удалено блоков: {n}. Кнопка «Назад» вернёт их.": "Blocks deleted: {n}. “Undo” brings them back.",
   "Такая стрелка замкнёт схему в круг, поэтому её нельзя провести": "This arrow would create a loop, so it can't be drawn",
   "План речи": "Speech plan",
+  "План речи всех вкладок": "Speech plan for all tabs",
   "В схеме пока нет блоков, сохранять нечего": "The tree has no blocks yet, nothing to save",
   "PDF сохранён рядом со схемой: {name}": "PDF saved next to the tree: {name}",
   "Logic Tree: экспорт в PDF": "Logic Tree: PDF export",
@@ -279,9 +300,9 @@ const EN = {
   "План речи собирается из дерева. Сначала напиши тезис.": "The speech plan is built from the tree. Write a claim first.",
   "Здесь пока пусто. Нажми «Тезис», чтобы начать схему.": "It's empty here. Tap “Claim” to start the tree.",
   "Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.": "Write a thought and press the bottom-right key on the keyboard: the next block starts by itself, with its question already filled in.",
-  "Быстрых вопросов пять, и они подставляются по очереди: ответь на один и переходи к следующему. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.": "There are five quick questions, and they come up in order: answer one and move to the next. Tap an arrow label to see every question at once. On desktop, press a digit to choose, or Alt plus a digit while typing.",
+  "Быстрых вопросов семь, и они подставляются по очереди: ответь на один и переходи к следующему. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.": "There are seven quick questions, and they come up in order: answer one and move to the next. The buttons show a number and a short word; the full question is on the arrow. Tap an arrow label to see every question at once. On desktop, select a block and press a digit from 1 to 7 to start a block with that question below it. While typing, Alt plus a digit changes the question.",
   "Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.": "Add your own questions with the list-and-plus button at the bottom. They belong to this tree only: a new tree starts with a clean list.",
-  "План речи в меню с тремя точками собирает дерево в заметку списком: вопрос и ответ. По ней удобно говорить с телефона.": "Speech plan in the ⋮ menu turns the tree into a note with a list of questions and answers, easy to speak from on a phone.",
+  "План речи в меню с тремя точками собирает дерево в заметку в порядке речи: тезис, аргументы, сравнение и отбивка. Вверху видно, уложится ли она в 7 минут. Если вкладок несколько, там же есть план всех вкладок в одной заметке.": "Speech plan in the ⋮ menu turns the tree into a note in speaking order: claim, arguments, comparison and rebuttal. The top line shows whether it fits into 7 minutes. With several tabs, the same menu also has a plan for all tabs in one note.",
 };
 
 // Обратная карта только для вопросов на стрелках (и «Да» с «Нет»): по ней вопрос узнаётся на любом языке.
@@ -315,7 +336,7 @@ function languageFor(setting, obsidianLang) {
 }
 
 // Таблицы ниже хранятся по-русски (*_RU), а setLanguage собирает их копии на выбранном языке.
-let QUESTIONS, CRITERIA, POSITIONS;
+let QUESTIONS, QUESTION_WORDS, CRITERIA, POSITIONS;
 let TRAIN_MOTIONS, TRAIN_FOLDER, TRAIN_TABS, TRAIN_FIELDS, ARG_FIELDS;
 let TIP_START, TIP_SELECT, HELP_LINES;
 
@@ -325,11 +346,15 @@ const EXTENSION = 'tree';
 // Быстрые вопросы: одни и те же в каждом дереве и всегда в этом порядке.
 const QUESTIONS_RU = [
   'Почему это правда?',
-  'Почему это важно?',
   'К чему это приведёт?',
+  'Почему это важно?',
   'Почему нельзя решить это другим способом?',
   'Почему это важнее, чем аргументы соперников?',
+  'Какой пример?',
+  'Что ответит соперник?',
 ];
+// Слова на кнопках, в том же порядке. На стрелке и в подсказке кнопки остаётся полный вопрос.
+const QUESTION_WORDS_RU = ['Правда|кнопка', 'Приведёт|кнопка', 'Важно|кнопка', 'Иначе|кнопка', 'Важнее|кнопка', 'Пример|кнопка', 'Соперник|кнопка'];
 
 const NODE_W = 160;
 const WIDE_TEXT = 60;
@@ -534,25 +559,177 @@ function addBoard(boards) {
 
 const planPathFor = (path, board) => `${boardPath(path, board)} — ${tr('план речи')}.md`;
 
-// Всё дерево списком: тезис заголовком, под ним вопросы и ответы.
-// Цепочка без развилок идёт ровным списком, отступ появляется только под развилкой.
-function speechPlan(doc, title) {
-  const lines = ['---', 'cssclasses: lt-speech', '---', tr('> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.', { title }), ''];
+const allPlansPathFor = path => `${boardPath(path)} — ${tr('план речи всех вкладок')}.md`;
+
+const ALT_Q = 'Почему нельзя решить это другим способом?';
+const WEIGH_Q = 'Почему это важнее, чем аргументы соперников?';
+const THEIR_Q = 'Что ответит соперник?';
+// К какой части речи относится вопрос. Вопросы прежних версий стоят рядом с нынешними.
+const PLAN_PART = {
+  'Почему это правда?': 'why',
+  'Почему правда?': 'why',
+  'Какой пример?': 'example',
+  'Например?': 'example',
+  'К чему это приведёт?': 'lead',
+  'К чему это приводит?': 'lead',
+  'К чему ведёт?': 'lead',
+  'Почему это важно?': 'matter',
+  [ALT_Q]: 'alt',
+  [WEIGH_Q]: 'weigh',
+  'Почему важнее?': 'weigh',
+};
+const planPart = q => (has(PLAN_PART, canonQ(q)) ? PLAN_PART[canonQ(q)] : '');
+const WORDS_PER_MINUTE = 130;
+
+// Чьи это слова. Кроме цвета решает вопрос: на «Что ответит соперник?» отвечает соперник, даже если блок жёлтый,
+// а «Чем ответить?» всегда передаёт слово другой стороне.
+function isTheirs(n, parent, parentTheirs) {
+  if (sameQ(n.q, THEIR_Q)) return true;
+  if (parent && sameQ(n.q, REPLY_Q)) return !parentTheirs;
+  if (parent && (n.side || '') === (parent.side || '') && !sameQ(parent.q, THEIR_Q)) return parentTheirs;
+  return n.side === 'o';
+}
+
+// Речь по порядку: тезис, его аргументы, сравнение с другими способами и с доводами соперников, в конце отбивка.
+// Аргумент — ветка от тезиса. Новый начинается с «Почему это правда?» или с блока без вопроса,
+// остальные ветки от тезиса относятся к аргументу слева. Каждый блок попадает в план один раз.
+function speechBody(doc) {
+  const lines = [];
   const seen = new Set();
-  const add = (id, depth, single) => {
+  const attacks = [];
+  const bullet = (label, text, depth) => lines.push(`${'\t'.repeat(depth)}- ${label ? `**${label}** ` : ''}${text}`);
+
+  // Раскладывает ветку по частям речи. Блок со своим вопросом или без вопроса остаётся под своим родителем.
+  const collect = (id, parent, parts, above) => {
+    if (seen.has(id)) return;
+    const n = blockOf(doc, id);
+    if (isTheirs(n, parent, false)) {
+      attacks.push([id, parent]);
+      return;
+    }
+    seen.add(id);
+    const entry = { id, q: n.q, text: n.text, under: [] };
+    const part = parts[planPart(n.q)];
+    if (part) part.push(entry);
+    else if (above) above.under.push(entry);
+    else (n.q ? parts.other : parts.claim).push(entry);
+    childrenOf(doc, id).forEach(c => collect(c, n, parts, entry));
+  };
+  const write = (entry, label, depth) => {
+    bullet(label, entry.text, depth);
+    entry.under.forEach(e => write(e, e.q, depth + 1));
+  };
+  const writePart = part => {
+    if (part.length < 2) {
+      part.forEach(e => write(e, e.q, 0));
+      return;
+    }
+    lines.push(`- **${part[0].q}**`);
+    part.forEach(e => write(e, '', 1));
+  };
+
+  const speak = root => {
+    const args = [];
+    const whole = { alt: [], weigh: [] };
+    childrenOf(doc, root.id).forEach(c => {
+      const n = blockOf(doc, c);
+      const part = planPart(n.q);
+      if (part === 'alt' || part === 'weigh' || isTheirs(n, root, false)) {
+        collect(c, root, whole, null);
+        return;
+      }
+      if (seen.has(c)) return;
+      const last = args[args.length - 1];
+      if (!last || !n.q || (part === 'why' && last.parts.why.length)) {
+        args.push({ from: [], parts: { claim: [], why: [], example: [], lead: [], matter: [], other: [], alt: [], weigh: [] } });
+      }
+      const arg = args[args.length - 1];
+      arg.from.push(c);
+      collect(c, root, arg.parts, null);
+    });
+
+    lines.push(`## ${root.text}`, '');
+    args.forEach(({ parts }, i) => {
+      const own = [parts.why, parts.example, parts.lead, parts.matter];
+      if (args.length > 1) lines.push(`### ${tr('Аргумент {n}', { n: i + 1 })}`, '');
+      parts.claim.forEach(e => write(e, '', 0));
+      own.forEach(writePart);
+      parts.other.forEach(e => write(e, e.q, 0));
+      lines.push('');
+    });
+    const reach = args.map(a => walk(doc, a.from, childrenOf));
+    [['alt', ALT_Q], ['weigh', WEIGH_Q]].forEach(([key, q]) => {
+      const found = args.flatMap((a, i) => a.parts[key].map(e => {
+        // Блок, к которому сходятся несколько аргументов, говорит обо всех сразу.
+        const shared = reach.filter(ids => ids.has(e.id)).length > 1;
+        return [e, args.length > 1 && !shared ? tr('Аргумент {n}:', { n: i + 1 }) : ''];
+      })).concat(whole[key].map(e => [e, '']));
+      if (!found.length) return;
+      lines.push(`### ${tr(q)}`, '');
+      found.forEach(([e, label]) => write(e, label, 0));
+      lines.push('');
+    });
+  };
+
+  const rebut = (id, parent, parentTheirs, depth) => {
     if (seen.has(id)) return;
     seen.add(id);
     const n = blockOf(doc, id);
-    const text = n.side === 'o' ? `${n.text} _(${tr('оппонент')})_` : n.text;
-    if (depth < 0) lines.push(`## ${text}`, '');
-    else lines.push(`${'\t'.repeat(depth)}- ${n.q ? `**${n.q}** ` : ''}${text}`);
-    const next = childrenOf(doc, id);
-    const only = next.length === 1;
-    next.forEach(c => add(c, single && only ? depth : depth + 1, only));
-    if (depth < 0) lines.push('');
+    const theirs = isTheirs(n, parent, parentTheirs);
+    const q = sameQ(n.q, THEIR_Q) || sameQ(n.q, REPLY_Q) ? '' : n.q;
+    let label = q;
+    if (theirs !== parentTheirs) {
+      const who = theirs ? tr('Соперник') : tr('Ответ');
+      label = q ? `${who}. ${q}` : `${who}:`;
+    }
+    bullet(label, n.text, depth);
+    childrenOf(doc, id).forEach(c => rebut(c, n, theirs, depth + 1));
   };
-  doc.nodes.filter(n => !parentsOf(doc, n.id).length).forEach(n => add(n.id, -1, false));
-  return lines.join('\n');
+
+  const roots = doc.nodes.filter(n => !parentsOf(doc, n.id).length);
+  roots.forEach(n => {
+    if (isTheirs(n, null, false)) {
+      attacks.push([n.id, null]);
+      return;
+    }
+    seen.add(n.id);
+    speak(n);
+  });
+  if (attacks.length) {
+    lines.push(`## ${tr('Отбивка')}`, '');
+    attacks.forEach(([id, parent]) => rebut(id, parent, false, 0));
+  }
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const countWords = text => (text.match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu) || []).length;
+
+// Сколько займёт речь, если прочитать план целиком вместе с вопросами.
+function speechTime(body) {
+  const words = countWords(body);
+  const sec = Math.round(words * 60 / WORDS_PER_MINUTE);
+  const limit = SPEECH_MS / 1000;
+  const time = tr('≈ {time} из {limit}', { time: clock(sec), limit: clock(limit) });
+  const note = tr('слов: {words}, темп {pace} в минуту', { words, pace: WORDS_PER_MINUTE });
+  return sec > limit
+    ? `⚠️ **${time}, ${tr('не укладывается: лишние {extra}', { extra: clock(sec - limit) })}** (${note})`
+    : `**${time}** (${note})`;
+}
+
+const planHead = title => ['---', 'cssclasses: lt-speech', '---', tr('> Собрано из дерева «{title}». Меняй дерево: правки здесь пропадут при следующей сборке.', { title }), ''];
+
+function speechPlan(doc, title) {
+  const body = speechBody(doc);
+  return [...planHead(title), speechTime(body), '', body, ''].join('\n');
+}
+
+// Планы всех деревьев файла подряд, в порядке вкладок. У каждого своё время.
+function allSpeechPlans(boards, title) {
+  const parts = boards.map(({ name, doc }) => {
+    const body = speechBody(doc);
+    return [`# ${name || title}`, '', ...(body ? [speechTime(body), '', body] : [tr('_Здесь пока пусто_')]), ''].join('\n');
+  });
+  return [...planHead(title), parts.join('\n')].join('\n');
 }
 
 // ---------- Тренажёр ----------
@@ -1195,10 +1372,10 @@ const TIP_SELECT_RU = 'Плюс снизу начинает следующий �
 const HELP_LINES_RU = [
   'Нажми на блок: снизу и справа появятся плюсы, слева значок сворачивания ветки.',
   'Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.',
-  'Быстрых вопросов пять, и они подставляются по очереди: ответь на один и переходи к следующему. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК вопрос выбирается цифрой, а во время ввода клавишей Alt с цифрой.',
+  'Быстрых вопросов семь, и они подставляются по очереди: ответь на один и переходи к следующему. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.',
   'Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.',
   'В одном файле может быть несколько деревьев, например «За» и «Против». Второе добавляет кнопка внизу, дальше деревья переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.',
-  'План речи в меню с тремя точками собирает дерево в заметку списком: вопрос и ответ. По ней удобно говорить с телефона.',
+  'План речи в меню с тремя точками собирает дерево в заметку в порядке речи: тезис, аргументы, сравнение и отбивка. Вверху видно, уложится ли она в 7 минут. Если вкладок несколько, там же есть план всех вкладок в одной заметке.',
   'Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».',
   'Повторное нажатие на выбранный блок открывает правку текста.',
   'Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.',
@@ -1562,6 +1739,8 @@ class LogicTreeView extends TextFileView {
       }
       this.qcustom.value = '';
       this.paint();
+      // Новый вопрос встаёт в конец списка, который может не помещаться целиком.
+      this.qgrid.scrollTop = this.qgrid.scrollHeight;
       this.qcustom.focus({ preventScroll: true });
     });
   }
@@ -1595,7 +1774,13 @@ class LogicTreeView extends TextFileView {
     });
     for (let n = 1; n <= 9; n++) {
       this.scope.register([], String(n), () => {
-        if (typing() || this.mode !== 'question') return true;
+        if (typing() || this.edit) return true;
+        // Выбран блок: цифра сразу начинает под ним ответ на быстрый вопрос с этим номером.
+        if (!this.mode && this.sel && QUESTIONS[n - 1]) {
+          this.onHandleBelow(QUESTIONS[n - 1]);
+          return false;
+        }
+        if (this.mode !== 'question') return true;
         const q = this.panelList[n - 1];
         if (q !== undefined) this.pickQuestion(q);
         return false;
@@ -2266,24 +2451,23 @@ class LogicTreeView extends TextFileView {
     if (key !== this.chipKey) {
       this.chipKey = key;
       this.chips.textContent = '';
-      this.chips.scrollLeft = 0;
       list.forEach((q, i) => {
-        const c = button(this.chips, 'lt-chip', q, () => this.setQuestion(sameQ(this.currentQuestion(), q) ? '' : q));
+        // Быстрые вопросы стоят в списке первыми, и у каждого есть короткое слово. Свои показаны своим текстом.
+        const word = QUESTION_WORDS[i];
+        const c = button(this.chips, `lt-chip${word ? '' : ' is-own'}`, '', () => this.setQuestion(sameQ(this.currentQuestion(), q) ? '' : q));
+        el(c, 'span', 'lt-chip-word', word || q);
         c.dataset.q = q;
-        if (i < 9) {
-          c.dataset.n = String(i + 1);
-          if (!Platform.isMobile) c.title = `Alt+${i + 1}`;
-        }
+        if (i < 9) c.dataset.n = String(i + 1);
+        c.setAttribute('aria-label', i < 9 && !Platform.isMobile ? `${q} (Alt+${i + 1})` : q);
       });
-      button(this.chips, 'lt-chip', tr('Свой…'), () => this.openCustom());
+      button(this.chips, 'lt-chip lt-chip-custom', tr('Свой…'), () => this.openCustom());
     }
     this.chips.querySelectorAll('.lt-chip').forEach(c => {
       const on = Boolean(c.dataset.q && current) && sameQ(c.dataset.q, current);
-      if (on && !c.classList.contains('is-on')) {
-        // Порядок вопросов постоянный, поэтому строка сама доезжает до выбранного.
-        this.chips.scrollLeft += c.getBoundingClientRect().left - this.chips.getBoundingClientRect().left;
-      }
+      const picked = on && !c.classList.contains('is-on');
       c.classList.toggle('is-on', on);
+      // Своих вопросов может быть много, тогда на телефоне их строки прокручиваются вниз.
+      if (picked) c.scrollIntoView({ block: 'nearest' });
     });
   }
 
@@ -2509,12 +2693,13 @@ class LogicTreeView extends TextFileView {
     this.beginDraft({ parents: parentsOf(this.doc, base.id), q: siblingQuestion(base.q), side: base.side || '', after: base.id });
   }
 
-  onHandleBelow() {
+  // Без вопроса подставляется следующий по очереди.
+  onHandleBelow(q) {
     const n = this.node(this.sel);
     if (!n) return;
     this.markTip('select');
     if (n.collapsed) delete n.collapsed;
-    this.beginDraft({ parents: [n.id], q: nextQuestion(this.doc, [n.id]), side: n.side || '' });
+    this.beginDraft({ parents: [n.id], q: q || nextQuestion(this.doc, [n.id]), side: n.side || '' });
   }
 
   // Ответ на блок: новый блок под ним цветом другой стороны.
@@ -2626,17 +2811,17 @@ class LogicTreeView extends TextFileView {
     this.render();
   }
 
-  // Заметка с планом речи рядом с деревом. Собирается заново при каждом вызове.
-  async openSpeechPlan() {
+  // Заметка с планом речи рядом с деревом: открытой вкладки или всех сразу. Собирается заново при каждом вызове.
+  async openSpeechPlan(all) {
     if (this.edit) this.finishEdit();
     if (this.broken !== null || !this.file) return;
-    if (!this.doc.nodes.length) {
+    if (!(all ? this.boards.some(b => b.doc.nodes.length) : this.doc.nodes.length)) {
       new Notice(tr('План речи собирается из дерева. Сначала напиши тезис.'));
       return;
     }
     try {
-      const path = planPathFor(this.file.path, this.boards[this.board].name);
-      const text = speechPlan(this.doc, this.treeTitle());
+      const path = all ? allPlansPathFor(this.file.path) : planPathFor(this.file.path, this.boards[this.board].name);
+      const text = all ? allSpeechPlans(this.boards, this.file.basename) : speechPlan(this.doc, this.treeTitle());
       const { vault } = this.app;
       let file = vault.getAbstractFileByPath(path);
       if (file) await vault.process(file, () => text);
@@ -2855,6 +3040,7 @@ class LogicTreeView extends TextFileView {
     // Раздел «action» стоит в начале меню: на телефоне оно длинное, и пункты внизу не видны без прокрутки.
     const add = (title, icon, fn) => menu.addItem(item => item.setTitle(title).setIcon(icon).setSection('action').onClick(fn));
     add(tr('План речи'), 'scroll-text', () => this.openSpeechPlan());
+    if (this.boards.length > 1) add(tr('План речи всех вкладок'), 'scroll', () => this.openSpeechPlan(true));
     add(tr('Экспорт в PDF'), 'file-down', () => this.exportPdf());
     add(tr('Вопросы этого дерева'), 'list-plus', () => this.openQuestions());
     add(tr('Как пользоваться'), 'info', () => this.showHelp());
@@ -3565,6 +3751,15 @@ class LogicTreePlugin extends obsidian.Plugin {
         return Boolean(view);
       },
     });
+    this.addCommand({
+      id: 'speech-plan-all',
+      name: tr('План речи всех вкладок'),
+      checkCallback: checking => {
+        const view = this.app.workspace.getActiveViewOfType(LogicTreeView);
+        if (view && !checking) view.openSpeechPlan(true);
+        return Boolean(view);
+      },
+    });
     this.addCommand({ id: 'trainer', name: tr('Тренировка речи'), callback: () => this.openTrainer() });
   }
 
@@ -3627,6 +3822,7 @@ class LogicTreePlugin extends obsidian.Plugin {
 function setLanguage(lang) {
   LANG = lang === 'ru' ? 'ru' : 'en';
   QUESTIONS = deepTr(QUESTIONS_RU);
+  QUESTION_WORDS = deepTr(QUESTION_WORDS_RU);
   CRITERIA = deepTr(CRITERIA_RU);
   POSITIONS = deepTr(POSITIONS_RU);
   TRAIN_MOTIONS = LANG === 'ru' ? TRAIN_MOTIONS_RU : TRAIN_MOTIONS_EN;
@@ -3641,7 +3837,7 @@ function setLanguage(lang) {
 }
 
 const localizedTables = () => ({
-  QUESTIONS, CRITERIA, POSITIONS,
+  QUESTIONS, QUESTION_WORDS, CRITERIA, POSITIONS,
   TRAIN_MOTIONS, TRAIN_FOLDER, TRAIN_TABS, TRAIN_FIELDS, ARG_FIELDS,
   TIP_START, TIP_SELECT, HELP_LINES,
 });
@@ -3677,7 +3873,10 @@ Object.assign(module.exports, {
   pdfPathFor,
   buildPdf,
   speechPlan,
+  allSpeechPlans,
+  speechTime,
   planPathFor,
+  allPlansPathFor,
   TRAIN_MOTIONS,
   motionBank,
   pickMotion,
@@ -3699,6 +3898,6 @@ Object.assign(module.exports, {
   EN,
 });
 // Таблицы меняются вместе с языком, поэтому снаружи они читаются через геттеры.
-['QUESTIONS', 'TRAIN_MOTIONS'].forEach(name => {
+['QUESTIONS', 'QUESTION_WORDS', 'TRAIN_MOTIONS'].forEach(name => {
   Object.defineProperty(module.exports, name, { get: () => localizedTables()[name], enumerable: true, configurable: true });
 });
