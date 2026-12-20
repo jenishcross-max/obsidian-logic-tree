@@ -108,6 +108,68 @@ test('новый тезис рядом с тезисом встаёт сразу
   assert.strictEqual(node(doc, id).q, '', 'у верхнего блока нет вопроса');
 });
 
+test('блок слева встаёт прямо перед соседом у каждого родителя', () => {
+  const doc = makeDoc(['r', 'p', 'a', 'b'], [['r', 'a'], ['r', 'b'], ['p', 'b']]);
+  const id = P.addBlock(doc, { parents: ['r', 'p'], text: 'x', q: 'q', before: 'b' });
+  assert.deepStrictEqual(doc.edges, [['r', 'a'], ['r', id], ['r', 'b'], ['p', id], ['p', 'b']]);
+});
+
+test('новый тезис слева от тезиса встаёт прямо перед ним', () => {
+  const doc = makeDoc(['a', 'b'], []);
+  const id = P.addBlock(doc, { parents: [], text: 'x', q: '', before: 'b' });
+  assert.deepStrictEqual(ids(doc), ['a', id, 'b']);
+});
+
+test('вставка сверху: новый блок на стрелке, соседи и ветка ниже на месте', () => {
+  const doc = makeDoc(['r', 'a', 'b', 'c', 'd'], [['r', 'a'], ['r', 'b'], ['r', 'c'], ['b', 'd']]);
+  const id = P.addBlock(doc, { parents: ['r'], text: 'x', q: 'Почему это правда?', over: 'b', overQ: 'Почему это правда?' });
+  assert.deepStrictEqual(doc.edges, [['r', 'a'], ['r', id], ['r', 'c'], ['b', 'd'], [id, 'b']]);
+  assert.strictEqual(node(doc, id).q, 'Почему это правда?');
+  assert.strictEqual(node(doc, 'b').q, 'Почему это правда?');
+});
+
+test('вставка над сведённым блоком забирает все стрелки к нему', () => {
+  const doc = makeDoc(['a', 'b', 'c'], [['a', 'c'], ['b', 'c']]);
+  const id = P.addBlock(doc, { parents: ['a', 'b'], text: 'x', q: 'q', over: 'c', overQ: 'q' });
+  assert.deepStrictEqual(doc.edges, [['a', id], ['b', id], [id, 'c']]);
+});
+
+test('вставка над тезисом: новый блок становится верхним и стоит на том же месте', () => {
+  const doc = makeDoc(['a', 'b', 'c'], []);
+  const [q, overQ] = P.splitQuestion(node(doc, 'b'), false);
+  const id = P.addBlock(doc, { parents: [], text: 'x', q, over: 'b', overQ });
+  assert.deepStrictEqual(ids(doc), ['a', id, 'b', 'c']);
+  assert.deepStrictEqual(doc.edges, [[id, 'b']]);
+  assert.strictEqual(node(doc, id).q, '');
+  assert.strictEqual(node(doc, 'b').q, 'Почему это правда?');
+});
+
+test('вопросы при вставке: шаг делится на два таких же, реплика достаётся новому блоку', () => {
+  const why = 'Почему это правда?';
+  assert.deepStrictEqual(P.splitQuestion({ q: 'К чему это приведёт?' }, true), ['К чему это приведёт?', 'К чему это приведёт?']);
+  assert.deepStrictEqual(P.splitQuestion({ q: '' }, true), ['', '']);
+  assert.deepStrictEqual(P.splitQuestion({ q: 'Чем ответить?' }, true), ['Чем ответить?', why]);
+  assert.deepStrictEqual(P.splitQuestion({ q: 'Что ответит соперник?', side: 'o' }, true), ['Что ответит соперник?', why]);
+  assert.deepStrictEqual(P.splitQuestion({ q: 'Что ответит соперник?' }, true), ['Что ответит соперник?', 'Что ответит соперник?']);
+});
+
+test('вставка не переносит слова между сторонами в плане речи', () => {
+  const build = q => makeDoc([{ id: 'r', text: 'Тезис', q: '' }, { id: 'a', text: 'Довод', q: 'Почему это правда?' }, { id: 'o', text: 'Возражение', q: 'Что ответит соперник?', ...q }, { id: 'm', text: 'Ответ', q: 'Чем ответить?' }], [['r', 'a'], ['a', 'o'], ['o', 'm']]);
+  for (const side of [{}, { side: 'o' }]) {
+    for (const over of ['a', 'o', 'm']) {
+      const doc = build(side);
+      const n = node(doc, over);
+      const parents = doc.edges.filter(e => e[1] === over).map(e => e[0]);
+      const [q, overQ] = P.splitQuestion(n, true);
+      P.addBlock(doc, { parents, text: 'Вставка', q, side: n.side, over, overQ });
+      const plan = P.speechPlan(doc, 'Т');
+      const [own, rebuttal] = plan.split('## Отбивка');
+      assert.ok(own.includes('Довод') && rebuttal.includes('Возражение') && rebuttal.includes('Ответ'), plan);
+      assert.strictEqual((over === 'a' ? own : rebuttal).split('Вставка').length, 2, plan);
+    }
+  }
+});
+
 test('сторона блока записывается только для оппонента', () => {
   const doc = makeDoc(['a'], []);
   const own = P.addBlock(doc, { parents: ['a'], text: 'x', q: '', side: '' });

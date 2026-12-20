@@ -319,6 +319,17 @@
   inset: -4px;
 }
 
+/* Верхний плюс меньше: над ним подпись стрелки, её должно быть видно и можно нажать */
+.lt-root button.lt-handle[data-action="above"] {
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+}
+
+.lt-root button.lt-handle[data-action="above"]::after {
+  inset: 0 -9px -4px;
+}
+
 .lt-root button.lt-handle[data-action="fold"] {
   border: 1px solid var(--background-modifier-border);
   background: var(--background-primary);

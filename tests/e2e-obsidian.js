@@ -1614,6 +1614,103 @@ const keyboard = async open => {
     assert.deepStrictEqual((await state()).nodes, ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']);
   });
 
+  // ---------- 4.3: плюсы с четырёх сторон ----------
+  await newTree();
+  await ev(PAGE_HELPERS);
+  await type('Форма нужна');
+  await key('Enter');
+  await type('Меньше травли');
+  await key('Enter');
+  await type('Дети лучше учатся');
+  await tapBackground();
+  const HANDLES = ['above', 'before', 'beside', 'below', 'fold'];
+  const handleBoxes = () => ev(`(() => {
+    const out = {};
+    const put = (name, e) => { const r = e.getBoundingClientRect(); out[name] = { l: r.left, t: r.top, r: r.right, b: r.bottom, shown: r.width > 0 }; };
+    ${JSON.stringify(HANDLES)}.forEach(a => put(a, ltFind('.lt-handle[data-action="' + a + '"]')));
+    put('block', ltRoot().querySelector('.lt-node.is-selected'));
+    put('view', ltRoot().querySelector('.lt-viewport'));
+    return out;
+  })()`);
+  await tapBlock('Меньше травли');
+  await step('Плюсы с четырёх сторон: все на экране и не налезают друг на друга', async () => {
+    await sleep(300);
+    const g = await handleBoxes();
+    for (const a of HANDLES) {
+      const h = g[a];
+      assert.ok(h.shown && h.l >= g.view.l && h.r <= g.view.r && h.t >= g.view.t && h.b <= g.view.b, `${a}: ${JSON.stringify(g)}`);
+      for (const b of HANDLES) if (a < b) assert.ok(h.r <= g[b].l || g[b].r <= h.l || h.b <= g[b].t || g[b].b <= h.t, `${a} и ${b}: ${JSON.stringify(g)}`);
+    }
+    await shot('43-1-handles');
+  });
+  await step('Подпись стрелки над выбранным блоком по-прежнему нажимается', async () => {
+    const c = await ev(`ltCenter(ltRoot().querySelector('.lt-label'))`);
+    await tap(c.x, c.y);
+    assert.strictEqual((await state()).mode, 'question');
+    await tapIn('.lt-qclose', undefined, 'Закрыть');
+  });
+  await handle('above');
+  await step('Плюс сверху: поле стоит на стрелке, ветка ниже на месте', async () => {
+    const s = await state();
+    assert.deepStrictEqual(s.edit.parents, ['Форма нужна']);
+    assert.strictEqual(s.edit.q, QUICK[0]);
+    assert.ok(s.focused);
+    const g = await ev(`(() => { const y = e => e.getBoundingClientRect(); return { top: y(ltBlock('Форма нужна')).bottom, edTop: y(ltView().editor).top, edBottom: y(ltView().editor).bottom, next: y(ltBlock('Меньше травли')).top, labels: [...ltRoot().querySelectorAll('.lt-label')].map(l => l.textContent) }; })()`);
+    assert.ok(g.top < g.edTop && g.edBottom < g.next, JSON.stringify(g));
+    assert.deepStrictEqual(g.labels, [QUICK[0], QUICK[0], QUICK[1]]);
+    assert.strictEqual(await ev(`getComputedStyle(ltFind('.lt-strip-beside')).display`), 'none');
+    await shot('43-2-insert');
+  });
+  await key('Escape');
+  await step('Пустая вставка ничего не меняет', async () => {
+    assert.deepStrictEqual((await blockData('Меньше травли')).parents, ['Форма нужна']);
+    assert.strictEqual((await state()).sel, 'Меньше травли');
+  });
+  await handle('above');
+  await type('Не видно, кто беднее');
+  await key('Enter');
+  await step('Вставленный блок сохранён между двумя, новый ввод сам не начинается', async () => {
+    const s = await state();
+    assert.strictEqual(s.edit, null);
+    assert.strictEqual(s.sel, 'Не видно, кто беднее');
+    assert.deepStrictEqual((await blockData('Не видно, кто беднее')).parents, ['Форма нужна']);
+    assert.deepStrictEqual((await blockData('Меньше травли')).parents, ['Не видно, кто беднее']);
+    assert.deepStrictEqual((await blockData('Дети лучше учатся')).parents, ['Меньше травли']);
+    await shot('43-3-inserted');
+  });
+  await dock('Назад');
+  await step('«Назад» убирает вставку целиком', async () => {
+    assert.deepStrictEqual((await state()).nodes, ['Форма нужна', 'Меньше травли', 'Дети лучше учатся']);
+    assert.deepStrictEqual((await blockData('Меньше травли')).parents, ['Форма нужна']);
+  });
+  await handle('before');
+  await type('Дешевле родителям');
+  await step('Плюс слева: блок с тем же вопросом встаёт слева', async () => {
+    assert.strictEqual((await state()).edit.q, QUICK[0]);
+    await tapBackground();
+    assert.deepStrictEqual(await childrenText('Форма нужна'), ['Дешевле родителям', 'Меньше травли']);
+    assert.ok((await blockPoint('Дешевле родителям')).x < await ev(`ltCenter(ltBlock('Меньше травли')).x`));
+  });
+  await fitAll();
+  await tapBlock('Форма нужна');
+  await handle('above');
+  await type('Школа должна быть равной');
+  await tapBackground();
+  await step('Плюс сверху у тезиса ставит новый верхний блок', async () => {
+    assert.deepStrictEqual((await blockData('Школа должна быть равной')).parents, []);
+    const was = await blockData('Форма нужна');
+    assert.deepStrictEqual([was.parents, was.q], [['Школа должна быть равной'], QUICK[0]]);
+  });
+  await fitAll();
+  await shot('43-4-tree');
+  await tapBlock('Школа должна быть равной');
+  await step('У верхнего блока плюсы тоже на экране', async () => {
+    await sleep(300);
+    const g = await handleBoxes();
+    assert.ok(g.above.t >= g.view.t, JSON.stringify(g));
+  });
+  await tapBackground();
+
   // ---------- 3.0: английский интерфейс ----------
   // Весь текст плагина на экране: видимые надписи, подсказки в полях и подписи для экранного доступа.
   const cyrillicOnScreen = () => ev(`(() => {

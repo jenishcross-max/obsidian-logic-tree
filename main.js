@@ -90,7 +90,7 @@ const EN = {
   "Что пока непонятно?": "What is still unclear?",
   "Что значат слова?": "What do the words mean?",
   "Что доказать?": "What must be proven?",
-  "В каком мире спор?": "What world is the debate in?",
+  "В каком мире спор?": "What world are we talking about?",
   "Кого это задевает сильнее всего?": "Who does this affect most?",
   "Кого это затрагивает?": "Who does this affect?",
   "Почему да?": "Why yes?",
@@ -174,10 +174,10 @@ const EN = {
   "## Подготовка": "## Prep",
 
   // Подсказки и справка
-  "Плюс снизу начинает следующий блок, плюс справа начинает блок рядом. Удержи блок, чтобы перенести его.": "The plus below starts the next block, the plus on the right starts one beside it. Press and hold a block to move it.",
-  "Нажми на блок: снизу и справа появятся плюсы, слева значок сворачивания ветки.": "Tap a block: pluses appear below and to the right, and a collapse button on the left.",
+  "Плюс снизу начинает следующий блок, плюсы по бокам ставят блок слева или справа, плюс сверху вставляет блок между этим и верхним. Удержи блок, чтобы перенести его.": "The plus below starts the next block, the pluses on the sides add one to the left or right, and the plus above inserts one between this block and the one over it. Press and hold a block to move it.",
+  "Нажми на блок: плюсы появятся с четырёх сторон. Нижний начинает следующий блок, боковые ставят блок слева или справа. Верхний вставляет блок между этим и верхним, чтобы подробнее объяснить мысль: ветка ниже остаётся на месте. Значок возле нижнего плюса сворачивает ветку.": "Tap a block: pluses appear on all four sides. The one below starts the next block, the ones on the sides add a block to the left or right. The one above inserts a block between this one and the one over it, to explain a step in more detail: the branch below stays in place. The button next to the lower plus collapses the branch.",
   "Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.": "The bottom-right key on the keyboard saves the block and starts the next one. “Beside” starts a sibling block.",
-  "Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».": "Debate practice opens from the timer icon: on a phone it is in the actions menu (the three-line button at the bottom), on desktop in the left ribbon. You get a random motion, 15 minutes of guided prep and a 7-minute speech. Each session is saved as a note in the “Debate practice” folder.",
+  "Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».": "Speaking practice opens from the timer icon: on a phone it is in the actions menu (the three-line button at the bottom), on desktop in the left ribbon. You get a random topic, 15 minutes of guided prep and a 7-minute speech. Each session is saved as a note in the “Speaking practice” folder.",
   "Повторное нажатие на выбранный блок открывает правку текста.": "Tap a selected block again to edit its text.",
   "Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.": "Press, hold and drag a block: onto the middle of another block to put it underneath, onto its edge to put it beside.",
   "Кнопка «Оппонент» перекрашивает блок вместе с веткой. «Ответить» у блока соперника начинает твой ответ на него. «Свести» соединяет несколько веток в один блок.": "“Opponent” recolours a block together with its branch. “Reply” on the other side's block starts your answer to it. “Merge” joins several branches into one block.",
@@ -185,7 +185,9 @@ const EN = {
 
   // Схема
   "Добавить блок ниже": "Add block below",
-  "Добавить блок рядом": "Add block beside",
+  "Добавить блок справа": "Add block to the right",
+  "Добавить блок слева": "Add block to the left",
+  "Вставить блок сверху": "Insert block above",
   "Свернуть или развернуть ветку": "Collapse or expand branch",
   "Этот файл не читается как дерево, поэтому плагин его не меняет. Открой его в другом приложении или верни прошлую версию через «Восстановление файлов» в настройках Obsidian.": "This file can't be read as a tree, so the plugin leaves it untouched. Open it in another app, or restore an earlier version with “File recovery” in Obsidian settings.",
   "Закрыть подсказку": "Close tip",
@@ -217,6 +219,7 @@ const EN = {
   "Сейчас мой блок, сделать блоком оппонента": "Your block now; make it the opponent's",
   "Свой…": "Own…",
   "Следующий блок": "Next block",
+  "Дополнительный блок": "Block in between",
   "Главный тезис": "Main idea",
   "Текст блока": "Block text",
   "Какой вопрос решаешь?": "What are you deciding?",
@@ -250,7 +253,7 @@ const EN = {
   "Logic Tree: заметка тренировки": "Logic Tree: practice note",
   "Не получилось сохранить заметку тренировки. Записи остаются в тренажёре.": "Couldn't save the practice note. Your notes stay in the trainer.",
   "Заметка тренировки ещё не создана.": "The practice note hasn't been created yet.",
-  "15 минут подготовки и 7 минут речи, как на турнире. Всё сохранится заметкой в папке «Тренировки».": "15 minutes of prep and a 7-minute speech, as at a tournament. Everything is saved as a note in the “Debate practice” folder.",
+  "15 минут подготовки и 7 минут речи, как на турнире. Всё сохранится заметкой в папке «Тренировки».": "15 minutes of prep and a 7-minute speech. Everything is saved as a note in the “Speaking practice” folder.",
   "Резолюция": "Motion",
   "Другая резолюция": "Another motion",
   "Свои резолюции: создай заметку «Резолюции» и пиши по одной в строке.": "Your own motions: create a note called “Motions” with one motion per line.",
@@ -402,22 +405,41 @@ const hiddenCount = (doc, id, visible) => [...walk(doc, [id], childrenOf)].filte
 
 const focusIds = (doc, ids) => new Set([...walk(doc, ids, parentsOf), ...walk(doc, ids, childrenOf)]);
 
-function addBlock(doc, { parents, text, q, side, after }) {
+function addBlock(doc, { parents, text, q, side, after, before, over, overQ }) {
   const id = `n${doc.nextId++}`;
   const block = { id, text, q: parents.length ? q || '' : '' };
   if (side === 'o') block.side = 'o';
-  const at = after && !parents.length ? doc.nodes.findIndex(n => n.id === after) : -1;
-  if (at >= 0) doc.nodes.splice(at + 1, 0, block);
-  else doc.nodes.push(block);
-  parents.forEach(p => insertEdge(doc.edges, p, id, after));
+  placeBlock(doc.nodes, doc.edges, block, { parents, after, before, over });
+  if (over) blockOf(doc, over).q = overQ || '';
   return id;
 }
 
+// Куда встаёт новый блок: под parents, справа от after, слева от before или на стрелку над блоком over.
 // Порядок стрелок задаёт порядок веток слева направо.
-function insertEdge(edges, parent, child, after) {
-  const at = after ? edges.findIndex(e => e[0] === parent && e[1] === after) : -1;
-  if (at >= 0) edges.splice(at + 1, 0, [parent, child]);
-  else edges.push([parent, child]);
+function placeBlock(nodes, edges, block, { parents, after, before, over }) {
+  const near = over || before || after;
+  const shift = near && near === after ? 1 : 0;
+  const at = near && (over || !parents.length) ? nodes.findIndex(n => n.id === near) : -1;
+  if (at >= 0) nodes.splice(at + shift, 0, block);
+  else nodes.push(block);
+  if (over) {
+    edges.forEach(e => { if (e[1] === over) e[1] = block.id; });
+    edges.push([block.id, over]);
+    return;
+  }
+  parents.forEach(p => {
+    const i = near ? edges.findIndex(e => e[0] === p && e[1] === near) : -1;
+    if (i >= 0) edges.splice(i + shift, 0, [p, block.id]);
+    else edges.push([p, block.id]);
+  });
+}
+
+// Вопросы двух стрелок, когда блок вставляют над блоком n: сначала к новому блоку, потом от него к n.
+// Шаг делится на два таких же: «потому что» и ещё раз «потому что». Реплика так не делится: отвечает новый блок, а n его поясняет.
+function splitQuestion(n, hasParents) {
+  if (!hasParents) return ['', QUESTIONS[0]];
+  const reply = sameQ(n.q, REPLY_Q) || ['Да', 'Нет'].includes(canonQ(n.q)) || (sameQ(n.q, THEIR_Q) && n.side === 'o');
+  return [n.q, reply ? QUESTIONS[0] : n.q];
 }
 
 function removeBlock(doc, id) {
@@ -1363,14 +1385,17 @@ const TAP_SLOP = 8;
 const MIN_BLOCK_H = 44;
 const HANDLE_GAP = 24;
 const HANDLE_SIDE_GAP = 8;
+const HANDLE_LEFT_GAP = 14;
+const HANDLE_TOP_GAP = 4;
+const FOLD_SHIFT = 48;
 const READABLE_ZOOM = 0.9;
 const MIN_FIT_ZOOM = 0.3;
 const SAVE_DELAY_MS = 250;
 
 const TIP_START_RU = 'Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.';
-const TIP_SELECT_RU = 'Плюс снизу начинает следующий блок, плюс справа начинает блок рядом. Удержи блок, чтобы перенести его.';
+const TIP_SELECT_RU = 'Плюс снизу начинает следующий блок, плюсы по бокам ставят блок слева или справа, плюс сверху вставляет блок между этим и верхним. Удержи блок, чтобы перенести его.';
 const HELP_LINES_RU = [
-  'Нажми на блок: снизу и справа появятся плюсы, слева значок сворачивания ветки.',
+  'Нажми на блок: плюсы появятся с четырёх сторон. Нижний начинает следующий блок, боковые ставят блок слева или справа. Верхний вставляет блок между этим и верхним, чтобы подробнее объяснить мысль: ветка ниже остаётся на месте. Значок возле нижнего плюса сворачивает ветку.',
   'Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.',
   'Быстрых вопросов семь, и они подставляются по очереди: ответь на один и переходи к следующему. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.',
   'Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.',
@@ -1565,7 +1590,9 @@ class LogicTreeView extends TextFileView {
     this.overlay = el(this.viewport, 'div', 'lt-overlay');
     this.handles = {
       below: this.buildHandle('below', tr('Добавить блок ниже'), 'plus', () => this.onHandleBelow()),
-      beside: this.buildHandle('beside', tr('Добавить блок рядом'), 'plus', () => this.onHandleBeside()),
+      above: this.buildHandle('above', tr('Вставить блок сверху'), 'plus', () => this.onHandleAbove()),
+      before: this.buildHandle('before', tr('Добавить блок слева'), 'plus', () => this.onHandleBeside('before')),
+      beside: this.buildHandle('beside', tr('Добавить блок справа'), 'plus', () => this.onHandleBeside('after')),
       fold: this.buildHandle('fold', tr('Свернуть или развернуть ветку'), 'chevron-up', () => this.toggleFold(this.sel)),
     };
     this.ghost = el(this.viewport, 'div', 'lt-ghost');
@@ -1984,7 +2011,8 @@ class LogicTreeView extends TextFileView {
     const left = p.x * k + this.view.x;
     const top = p.y * k + this.view.y;
     const side = Math.max(0, Math.min(36, (vw - w) / 2));
-    const topLimit = Math.max(28, this.topReserve() + 12);
+    // Над выбранным блоком нужно место для верхнего плюса.
+    const topLimit = this.edit ? Math.max(28, this.topReserve() + 12) : Math.max(48, this.topReserve() + 32);
     const bottomLimit = vh - (this.edit ? 24 : 64);
     let dx = 0;
     let dy = 0;
@@ -2012,12 +2040,18 @@ class LogicTreeView extends TextFileView {
       b.setCssProps({ 'top': `${py}px` });
     };
     // На крупном масштабе значки не закрывают соседа, на мелком не закрывают сам блок.
-    const side = k >= READABLE_ZOOM * 0.8 ? HANDLE_SIDE_GAP : HANDLE_GAP;
+    const large = k >= READABLE_ZOOM * 0.8;
+    const side = large ? HANDLE_SIDE_GAP : HANDLE_GAP;
     const node = this.node(this.sel);
     // У свёрнутого блока под нижним краем висит счётчик: плюс не должен его перекрывать.
-    put(this.handles.below, left + w / 2, top + h + HANDLE_GAP + (node && node.collapsed ? 12 : 0));
+    const under = top + h + HANDLE_GAP + (node && node.collapsed ? 12 : 0);
+    put(this.handles.below, left + w / 2, under);
+    put(this.handles.fold, left + w / 2 - FOLD_SHIFT, under);
     put(this.handles.beside, left + w + side, top + h / 2);
-    put(this.handles.fold, left - side, top + h / 2);
+    // Текст прижат к левому краю, поэтому левый плюс стоит чуть дальше от блока.
+    put(this.handles.before, left - (large ? HANDLE_LEFT_GAP : HANDLE_GAP), top + h / 2);
+    // Верхний плюс меньше и сидит на краю блока: подпись стрелки над ним должна оставаться нажимаемой.
+    put(this.handles.above, left + w / 2, top - (large ? HANDLE_TOP_GAP : HANDLE_GAP));
     const hasKids = childrenOf(this.doc, this.sel).length > 0;
     this.handles.fold.setCssProps({ 'display': hasKids ? '' : 'none' });
     setIcon(this.handles.fold, node && node.collapsed ? 'chevron-down' : 'chevron-up');
@@ -2038,20 +2072,20 @@ class LogicTreeView extends TextFileView {
     const draft = edit && edit.kind === 'draft' ? edit : null;
     const nodes = this.doc.nodes
       .filter(n => visible.has(n.id))
-      .map(n => (edit && edit.kind === 'node' && edit.id === n.id ? { ...n, q: edit.q } : n));
+      .map(n => {
+        if (edit && edit.kind === 'node' && edit.id === n.id) return { ...n, q: edit.q };
+        return draft && draft.over === n.id ? { ...n, q: draft.overQ } : n;
+      });
     const edges = this.doc.edges.filter(e => visible.has(e[0]) && visible.has(e[1])).map(e => e.slice());
     if (draft) {
       const virtual = { id: DRAFT, text: '', q: draft.q };
-      const at = draft.after && !draft.parents.length ? nodes.findIndex(n => n.id === draft.after) : -1;
-      if (at >= 0) nodes.splice(at + 1, 0, virtual);
-      else nodes.push(virtual);
-      draft.parents.forEach(p => insertEdge(edges, p, DRAFT, draft.after));
+      placeBlock(nodes, edges, virtual, draft);
     }
 
     const alive = new Set();
     const heights = {};
     const widths = {};
-    const hasParent = new Set(this.doc.edges.map(e => e[1]));
+    const hasParent = new Set(edges.map(e => e[1]));
     const family = getComputedStyle(this.contentEl).fontFamily || 'sans-serif';
     if (family !== this.fontFamily) {
       this.fontFamily = family;
@@ -2167,7 +2201,7 @@ class LogicTreeView extends TextFileView {
   focusSet() {
     if (!this.plugin.data.focus || this.mode) return null;
     if (this.edit && this.edit.kind === 'draft') {
-      const set = focusIds(this.doc, this.edit.parents);
+      const set = focusIds(this.doc, this.edit.over ? [this.edit.over] : this.edit.parents);
       set.add(DRAFT);
       return set;
     }
@@ -2438,7 +2472,7 @@ class LogicTreeView extends TextFileView {
     this.stripSide.className = `lt-strip-side${opp ? ' is-opp' : ''}`;
     this.stripSide.textContent = opp ? tr('Оппонент') : tr('Моя сторона');
     this.stripSide.setAttribute('aria-label', opp ? tr('Сейчас блок оппонента, сделать своим') : tr('Сейчас мой блок, сделать блоком оппонента'));
-    this.stripBeside.setCssProps({ 'display': isDraft && !this.customOpen && !firstBlock ? '' : 'none' });
+    this.stripBeside.setCssProps({ 'display': isDraft && !this.edit.over && !this.customOpen && !firstBlock ? '' : 'none' });
     this.stripAll.setCssProps({ 'display': this.customOpen ? 'none' : '' });
     this.custom.setCssProps({ 'display': this.customOpen ? '' : 'none' });
     this.chips.setCssProps({ 'display': canAsk && !this.customOpen ? '' : 'none' });
@@ -2567,12 +2601,13 @@ class LogicTreeView extends TextFileView {
 
   // ---------- Ввод ----------
 
-  beginDraft({ parents, q, side, after }) {
+  beginDraft({ parents, q, side, after, before, over, overQ }) {
     this.mode = null;
     this.marked.clear();
     this.customOpen = false;
-    this.edit = { kind: 'draft', parents, q: q || '', side: side || '', after: after || null };
-    this.showEditor('', parents.length ? tr('Следующий блок') : tr('Главный тезис'), 'next');
+    this.edit = { kind: 'draft', parents, q: q || '', side: side || '', after, before, over, overQ };
+    const place = parents.length ? tr('Следующий блок') : tr('Главный тезис');
+    this.showEditor('', over ? tr('Дополнительный блок') : place, over ? 'done' : 'next');
   }
 
   startEditNode(id) {
@@ -2629,10 +2664,9 @@ class LogicTreeView extends TextFileView {
   }
 
   commitDraft() {
-    const { parents, q, side, after } = this.edit;
     const text = this.editor.value.trim();
     this.remember();
-    const id = addBlock(this.doc, { parents, text, q, side, after });
+    const id = addBlock(this.doc, { ...this.edit, text });
     this.markTip('start');
     this.sel = id;
     this.scheduleSave();
@@ -2669,7 +2703,8 @@ class LogicTreeView extends TextFileView {
 
   onEnter() {
     if (!this.edit) return;
-    if (this.edit.kind === 'node' || !this.editor.value.trim()) {
+    // Под вставленным блоком ветка уже есть, поэтому следующий сам не начинается.
+    if (this.edit.kind === 'node' || this.edit.over || !this.editor.value.trim()) {
       this.finishEdit();
       this.editor.blur();
       return;
@@ -2681,7 +2716,7 @@ class LogicTreeView extends TextFileView {
 
   onBeside() {
     const { edit } = this;
-    if (!edit || edit.kind !== 'draft') return;
+    if (!edit || edit.kind !== 'draft' || edit.over) return;
     if (this.editor.value.trim()) {
       const { parents, q, side } = edit;
       const id = this.commitDraft();
@@ -2710,11 +2745,22 @@ class LogicTreeView extends TextFileView {
     this.beginDraft({ parents: [n.id], q: tr(REPLY_Q), side: n.side === 'o' ? '' : 'o' });
   }
 
-  onHandleBeside() {
+  // Блок рядом: where равно 'after' для правой стороны и 'before' для левой.
+  onHandleBeside(where) {
     const n = this.node(this.sel);
     if (!n) return;
     this.markTip('select');
-    this.beginDraft({ parents: parentsOf(this.doc, n.id), q: siblingQuestion(n.q), side: n.side || '', after: n.id });
+    this.beginDraft({ parents: parentsOf(this.doc, n.id), q: siblingQuestion(n.q), side: n.side || '', [where]: n.id });
+  }
+
+  // Новый блок встаёт на стрелку между выбранным блоком и тем, что над ним.
+  onHandleAbove() {
+    const n = this.node(this.sel);
+    if (!n) return;
+    this.markTip('select');
+    const parents = parentsOf(this.doc, n.id);
+    const [q, overQ] = splitQuestion(n, parents.length > 0);
+    this.beginDraft({ parents, q, side: n.side || '', over: n.id, overQ });
   }
 
   toggleDraftSide() {
@@ -3861,6 +3907,7 @@ Object.assign(module.exports, {
   hiddenCount,
   focusIds,
   addBlock,
+  splitQuestion,
   removeBlock,
   removeBranch,
   canMove,

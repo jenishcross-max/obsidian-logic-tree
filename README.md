@@ -31,7 +31,7 @@ Tap the list-and-plus button at the bottom and write your own. Your questions be
 - **Speaking practice** (the timer icon) gives you a random topic, 15 minutes of guided prep and a 7-minute speech with time marks. Each session is saved as a note.
 
 ### Everyday tree editing
-- Tap a block to get pluses below it and beside it. Tap the selected block again to edit its text.
+- Tap a block to get pluses on all four sides: below starts the next block, left and right add one beside it, and above inserts a block between this one and the one over it, so you can explain a step in more detail later. Tap the selected block again to edit its text.
 - The bottom-right key on the keyboard saves the block and starts the next one.
 - Tap an arrow label to see every question at once. On desktop, select a block and press a digit from 1 to 7 to start a block with that question below it, or press Alt plus a digit while typing to change the question.
 - Press, hold and drag a block to move it under or beside another one.
@@ -71,6 +71,7 @@ node --test tests/logic.test.js
 
 **Logic Tree** — деревья вопросов для решений, учёбы и выступлений на телефоне и компьютере. Каждая стрелка — вопрос, каждый блок — ответ на него.
 - Семь быстрых вопросов подставляются по очереди: почему это правда, к чему приведёт, почему это важно, почему нельзя решить иначе, почему это важнее доводов другой стороны, какой пример, что ответит соперник. На ПК цифра от 1 до 7 начинает под выбранным блоком ответ на вопрос с этим номером.
+- Плюсы у выбранного блока стоят с четырёх сторон; верхний вставляет новый блок между двумя уже написанными.
 - Свои вопросы добавляются к конкретному дереву и в другие деревья не попадают.
 - В одном файле может быть несколько деревьев, например «За» и «Против»: они переключаются вкладками сверху.
 - Есть план речи заметкой (по порядку: тезис, аргументы, сравнение, отбивка, с примерным временем), в том числе для всех вкладок сразу, и тренировка выступлений со случайной темой и таймером.
