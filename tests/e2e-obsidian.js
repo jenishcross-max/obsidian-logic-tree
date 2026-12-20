@@ -1711,6 +1711,44 @@ const keyboard = async open => {
   });
   await tapBackground();
 
+  // ---------- 4.3.1: копирование и вставка долгим нажатием ----------
+  await newTree();
+  await ev(PAGE_HELPERS);
+  await type('Форма нужна');
+  await key('Enter');
+  await type('Дети лучше учатся');
+  await tapBackground();
+  // Отменённое событие contextmenu на Android означает, что меню «Вырезать, Копировать, Вставить» не появится.
+  // Касания из отладчика его не порождают, поэтому оно отправляется напрямую.
+  const menuAllowed = sel => ev(`${sel}.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))`);
+  const editText = async text => {
+    // Первое нажатие выбирает блок, нажатие по выбранному открывает текст.
+    await tapBlock(text);
+    if (!(await state()).edit) await tapBlock(text);
+    await sleep(500);
+    assert.strictEqual((await state()).edit.value, text);
+  };
+  await editText('Дети лучше учатся');
+  await step('Долгое нажатие в тексте блока не отменяет меню копирования', async () => {
+    assert.strictEqual(await menuAllowed('ltView().editor'), true, 'меню отменено');
+    const s = await state();
+    assert.strictEqual(s.edit.value, 'Дети лучше учатся', 'ввод не закрылся');
+    assert.ok(s.focused);
+  });
+  await closeDialogs();
+  await step('Вставка текста с переводом строки в конце не уводит из блока', async () => {
+    await ev(`(() => { const ed = ltView().editor; ed.value += ' и\\nспокойнее\\n'; ed.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true })); })()`);
+    const s = await state();
+    assert.ok(s.edit, 'ввод закрылся');
+    assert.strictEqual(s.edit.value, 'Дети лучше учатся и спокойнее');
+  });
+  await tapBackground();
+  await step('Долгое нажатие на сам блок по-прежнему занято переносом', async () => {
+    assert.strictEqual(await menuAllowed(`ltBlock('Форма нужна')`), false);
+    assert.deepStrictEqual((await state()).nodes, ['Форма нужна', 'Дети лучше учатся и спокойнее']);
+  });
+  await tapBackground();
+
   // ---------- 3.0: английский интерфейс ----------
   // Весь текст плагина на экране: видимые надписи, подсказки в полях и подписи для экранного доступа.
   const cyrillicOnScreen = () => ev(`(() => {

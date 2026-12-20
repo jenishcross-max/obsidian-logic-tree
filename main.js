@@ -1697,9 +1697,10 @@ class LogicTreeView extends TextFileView {
       }
     });
     // Запасной путь: некоторые клавиатуры Android присылают перевод строки только как текст.
-    ed.addEventListener('input', () => {
+    ed.addEventListener('input', e => {
       if (ed.value.includes('\n')) {
-        const typedEnter = /\n\s*$/.test(ed.value);
+        // Перевод строки из вставленного текста не считается нажатием Enter.
+        const typedEnter = e.inputType !== 'insertFromPaste' && /\n\s*$/.test(ed.value);
         ed.value = ed.value.replace(/\s*\n\s*/g, ' ').trim();
         if (typedEnter) {
           this.onEnter();
@@ -1905,6 +1906,8 @@ class LogicTreeView extends TextFileView {
 
     // На телефоне Obsidian превращает долгое нажатие в контекстное меню: здесь оно занято переносом.
     vp.addEventListener('contextmenu', e => {
+      // В поле ввода это меню «Вырезать, Копировать, Вставить»: без него на телефоне текст не скопировать.
+      if (e.target.matches && e.target.matches('input, textarea')) return;
       e.preventDefault();
       if (Platform.isMobile) return;
       const box = e.target.closest ? e.target.closest('.lt-node') : null;
