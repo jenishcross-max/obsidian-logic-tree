@@ -7,7 +7,7 @@ const path = require('path');
 const original = Module._load;
 Module._load = function (request, ...rest) {
   if (request === 'obsidian') {
-    return { Plugin: class {}, PluginSettingTab: class {}, Setting: class {}, TextFileView: class {}, ItemView: class {}, Notice: class {}, Menu: class {}, Platform: {}, normalizePath: p => p, setIcon() {} };
+    return { Plugin: class {}, PluginSettingTab: class {}, Setting: class {}, TextFileView: class {}, ItemView: class {}, TFolder: class {}, Notice: class {}, Menu: class {}, Modal: class {}, Platform: {}, normalizePath: p => p, setIcon() {} };
   }
   return original.call(this, request, ...rest);
 };
@@ -141,15 +141,15 @@ test('вставка над тезисом: новый блок становит
   assert.deepStrictEqual(ids(doc), ['a', id, 'b', 'c']);
   assert.deepStrictEqual(doc.edges, [[id, 'b']]);
   assert.strictEqual(node(doc, id).q, '');
-  assert.strictEqual(node(doc, 'b').q, 'Почему это правда?');
+  assert.strictEqual(node(doc, 'b').q, '', 'новая стрелка без вопроса');
 });
 
-test('вопросы при вставке: шаг делится на два таких же, реплика достаётся новому блоку', () => {
-  const why = 'Почему это правда?';
-  assert.deepStrictEqual(P.splitQuestion({ q: 'К чему это приведёт?' }, true), ['К чему это приведёт?', 'К чему это приведёт?']);
+test('вопросы при вставке: прежний остаётся на верхней стрелке, новая стрелка пустая', () => {
+  assert.deepStrictEqual(P.splitQuestion({ q: 'К чему это приведёт?' }, true), ['К чему это приведёт?', '']);
   assert.deepStrictEqual(P.splitQuestion({ q: '' }, true), ['', '']);
-  assert.deepStrictEqual(P.splitQuestion({ q: 'Чем ответить?' }, true), ['Чем ответить?', why]);
-  assert.deepStrictEqual(P.splitQuestion({ q: 'Что ответит соперник?', side: 'o' }, true), ['Что ответит соперник?', why]);
+  assert.deepStrictEqual(P.splitQuestion({ q: 'Чем ответить?' }, true), ['Чем ответить?', '']);
+  assert.deepStrictEqual(P.splitQuestion({ q: 'Что ответит соперник?', side: 'o' }, true), ['Что ответит соперник?', '']);
+  // У жёлтого блока только этот вопрос говорит, что слова чужие, поэтому он остаётся на обеих стрелках.
   assert.deepStrictEqual(P.splitQuestion({ q: 'Что ответит соперник?' }, true), ['Что ответит соперник?', 'Что ответит соперник?']);
 });
 
@@ -341,6 +341,23 @@ test('случайные схемы без наездов и косых лини
   }
 });
 
+test('стрелка без вопроса нажимается, стрелка с вопросом нажимается по подписи', () => {
+  const doc = makeDoc(['t', 'a', { id: 'b', text: 'b', q: 'Почему это правда?' }, 'c'], [['t', 'a'], ['t', 'b'], ['a', 'c']]);
+  const g = P.layout(doc.nodes, doc.edges, { t: 44, a: 60, b: 44, c: 44 });
+  assert.deepStrictEqual(g.bare.map(b => b.id).sort(), ['a', 'c']);
+  assert.deepStrictEqual(g.labels.flatMap(l => l.ids), ['b']);
+  g.bare.forEach(b => {
+    const p = g.pos[b.id];
+    assert.ok(Math.abs(b.x - (p.x + p.w / 2)) < 2, 'полоса над своим блоком');
+    assert.strictEqual(b.y + b.h, p.y, 'полоса доходит до блока и не заходит на него');
+    assert.ok(b.h >= 52, `по ней можно попасть пальцем: ${b.h}`);
+    doc.nodes.forEach(n => {
+      const o = g.pos[n.id];
+      assert.ok(b.y + b.h <= o.y || b.y >= o.y + o.h || b.x + 24 <= o.x || b.x - 24 >= o.x + o.w, 'полоса не закрывает блоки');
+    });
+  });
+});
+
 test('пустая схема', () => {
   const g = P.layout([], [], {});
   assert.strictEqual(g.width, 0);
@@ -369,43 +386,10 @@ test('быстрых вопросов семь, в заданном порядк
   assert.deepStrictEqual(P.questionList(P.parseDoc('')), QUICK);
 });
 
-test('вопросы подставляются по очереди, после последнего стрелка пустая', () => {
-  const doc = P.parseDoc('');
-  let id = P.addBlock(doc, { parents: [], text: 'Тезис', q: '' });
-  const asked = [];
-  for (let i = 0; i <= QUICK.length; i++) {
-    const q = P.nextQuestion(doc, [id]);
-    asked.push(q);
-    id = P.addBlock(doc, { parents: [id], text: `Ответ ${i}`, q });
-  }
-  assert.deepStrictEqual(asked, [...QUICK, '']);
-});
-
-test('второй блок под тем же тезисом получает следующий вопрос', () => {
-  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }], [['t', 'a']]);
-  doc.questions = [];
-  assert.strictEqual(P.nextQuestion(doc, ['t']), QUICK[1]);
-});
-
-test('соседняя ветка не влияет на вопросы этой ветки', () => {
-  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'b', text: 'b', q: QUICK[0] }, { id: 'a1', text: 'a1', q: QUICK[1] }], [['t', 'a'], ['t', 'b'], ['a', 'a1']]);
-  doc.questions = [];
-  assert.strictEqual(P.nextQuestion(doc, ['b']), QUICK[1]);
-});
-
-test('ответ сопернику начинает вопросы заново', () => {
-  const doc = makeDoc(['t', { id: 'a', text: 'a', q: QUICK[0] }, { id: 'r', text: 'r', q: 'Чем ответить?' }], [['t', 'a'], ['a', 'r']]);
-  doc.questions = [];
-  assert.strictEqual(P.nextQuestion(doc, ['r']), QUICK[0]);
-});
-
-test('свой вопрос идёт после быстрых и подставляется последним', () => {
+test('свой вопрос идёт после быстрых', () => {
   const doc = P.parseDoc('');
   assert.strictEqual(P.addQuestion(doc, '  Кто за это заплатит? '), 'Кто за это заплатит?');
   assert.deepStrictEqual(P.questionList(doc), [...QUICK, 'Кто за это заплатит?']);
-  let id = P.addBlock(doc, { parents: [], text: 'Тезис', q: '' });
-  QUICK.forEach(q => { id = P.addBlock(doc, { parents: [id], text: q, q }); });
-  assert.strictEqual(P.nextQuestion(doc, [id]), 'Кто за это заплатит?');
 });
 
 test('свои вопросы одного дерева не попадают в другое', () => {
@@ -709,6 +693,46 @@ test('часы тренажёра', () => {
   assert.strictEqual(P.clock(0), '0:00');
   assert.strictEqual(P.clock(65), '1:05');
   assert.strictEqual(P.clock(600), '10:00');
+});
+
+test('время таймера пишется минутами: 7:30, 7,5 или 7', () => {
+  const cases = { '7:30': 450, '7,5': 450, '7.5': 450, ' 6,5 ': 390, 7: 420, '0:45': 45, '6,25': 375, '12': 720 };
+  Object.entries(cases).forEach(([text, sec]) => assert.strictEqual(P.parseTimer(text), sec, text));
+  ['', '0', '0:00', 'семь', '7:3', '7:75', '-5', '1234', '7:30:10'].forEach(text => assert.strictEqual(P.parseTimer(text), null, text));
+});
+
+test('таймер: пуск, пауза, продолжение и сброс', () => {
+  const c = new P.Countdown(450);
+  assert.ok(c.fresh && !c.running);
+  c.toggle(1000);
+  assert.ok(c.running && !c.fresh);
+  assert.strictEqual(P.timerText(c.leftMs(1000)), '7:30');
+  assert.strictEqual(P.timerText(c.leftMs(11500)), '7:20');
+  c.toggle(11000);
+  assert.strictEqual(P.timerText(c.leftMs(999999)), '7:20', 'на паузе время стоит');
+  assert.ok(!c.running && !c.fresh);
+  c.toggle(500000);
+  assert.strictEqual(P.timerText(c.leftMs(560000)), '6:20');
+  c.reset();
+  assert.ok(c.fresh);
+  assert.strictEqual(P.timerText(c.leftMs()), '7:30');
+});
+
+test('таймер: сигнал один раз, после нуля время идёт с плюсом', () => {
+  const c = new P.Countdown(60);
+  c.toggle(0);
+  assert.strictEqual(c.ring(59999), false);
+  assert.strictEqual(P.timerText(c.leftMs(59500)), '0:01');
+  assert.strictEqual(c.ring(60000), true);
+  assert.strictEqual(P.timerText(c.leftMs(60000)), '+0:00');
+  assert.strictEqual(c.ring(60250), false);
+  assert.strictEqual(P.timerText(c.leftMs(72000)), '+0:12');
+  c.toggle(72000);
+  c.toggle(80000);
+  assert.strictEqual(c.ring(80250), false, 'после паузы за нулём сигнал не повторяется');
+  c.set(30);
+  c.toggle(0);
+  assert.strictEqual(c.ring(30000), true, 'новое время сигналит снова');
 });
 
 test('темп подготовки: этапы 0–3, 3–9, 9–15 минут, как на бумажном шаблоне', () => {

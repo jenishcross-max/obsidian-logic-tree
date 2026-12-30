@@ -1,7 +1,7 @@
 'use strict';
 // Logic Tree: плагин Obsidian для Android и ПК. Без сборки и без Node-API.
 const obsidian = require('obsidian');
-const { PluginSettingTab, Setting, ItemView, TextFileView, Notice, Menu, Scope, Platform, normalizePath, setIcon } = obsidian;
+const { PluginSettingTab, Setting, ItemView, TextFileView, TFolder, Notice, Menu, Modal, Scope, Platform, normalizePath, setIcon } = obsidian;
 
 // ---------- Языки ----------
 // Русский текст в коде служит ключом, английский берётся из этого словаря.
@@ -177,7 +177,7 @@ const EN = {
   "Плюс снизу начинает следующий блок, плюсы по бокам ставят блок слева или справа, плюс сверху вставляет блок между этим и верхним. Удержи блок, чтобы перенести его.": "The plus below starts the next block, the pluses on the sides add one to the left or right, and the plus above inserts one between this block and the one over it. Press and hold a block to move it.",
   "Нажми на блок: плюсы появятся с четырёх сторон. Нижний начинает следующий блок, боковые ставят блок слева или справа. Верхний вставляет блок между этим и верхним, чтобы подробнее объяснить мысль: ветка ниже остаётся на месте. Значок возле нижнего плюса сворачивает ветку.": "Tap a block: pluses appear on all four sides. The one below starts the next block, the ones on the sides add a block to the left or right. The one above inserts a block between this one and the one over it, to explain a step in more detail: the branch below stays in place. The button next to the lower plus collapses the branch.",
   "Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.": "The bottom-right key on the keyboard saves the block and starts the next one. “Beside” starts a sibling block.",
-  "Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».": "Speaking practice opens from the timer icon: on a phone it is in the actions menu (the three-line button at the bottom), on desktop in the left ribbon. You get a random topic, 15 minutes of guided prep and a 7-minute speech. Each session is saved as a note in the “Speaking practice” folder.",
+  "Тренировка речи открывается из меню с тремя точками. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».": "Speaking practice opens from the ⋮ menu. You get a random topic, 15 minutes of guided prep and a 7-minute speech. Each session is saved as a note in the “Speaking practice” folder.",
   "Повторное нажатие на выбранный блок открывает правку текста.": "Tap a selected block again to edit its text.",
   "Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.": "Press, hold and drag a block: onto the middle of another block to put it underneath, onto its edge to put it beside.",
   "Кнопка «Оппонент» перекрашивает блок вместе с веткой. «Ответить» у блока соперника начинает твой ответ на него. «Свести» соединяет несколько веток в один блок.": "“Opponent” recolours a block together with its branch. “Reply” on the other side's block starts your answer to it. “Merge” joins several branches into one block.",
@@ -290,20 +290,34 @@ const EN = {
   "За": "For",
   "Против": "Against",
   "Добавить дерево": "Add a tree",
-  "Добавить второе дерево": "Add a second tree",
+  "Дерево|кнопка": "Tree",
+  "Ещё дерево в этом файле": "Another tree in this file",
+  "Новый файл с деревом": "New file with a tree",
+  // Таймер
+  "Остановить таймер": "Pause the timer",
+  "Запустить таймер": "Start the timer",
+  "Сколько минут": "Set the minutes",
+  "Таймер сначала": "Reset the timer",
+  "Своё время…": "Custom time…",
+  "Своё время": "Custom time",
+  "Минуты": "Minutes",
+  "Например, 7:30 или 7,5": "For example, 7:30 or 7.5",
+  "Напиши минуты так: 7:30 или 7,5": "Write the minutes like this: 7:30 or 7.5",
+  "Поставить": "Set",
+  "Таймер справа вверху: нажми на время, чтобы запустить или остановить его. Стрелка рядом выбирает минуты, у остановленного таймера на её месте кнопка «сначала». После нуля он показывает, на сколько ты говоришь дольше.": "The timer is at the top right: tap the time to start or pause it. The arrow next to it sets the minutes; when the timer is paused, a reset button takes its place. After zero it shows how far over time you are.",
   "Переименовать": "Rename",
   "Удалить это дерево": "Delete this tree",
   "Имя дерева": "Tree name",
   "Дерево «{name}» удалено. Кнопка «Назад» вернёт его.": "Tree “{name}” deleted. “Undo” brings it back.",
-  "В одном файле может быть несколько деревьев, например «За» и «Против». Второе добавляет кнопка внизу, дальше деревья переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.": "One file can hold several trees, for example For and Against. The button at the bottom adds the second one; after that, switch between trees with the tabs at the top. Tap the open tab to rename or delete it.",
+  "Новое дерево добавляет кнопка с плюсом слева вверху: ещё одно в этот же файл, например «За» и «Против», или отдельным файлом. Деревья одного файла переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.": "The plus button at the top left adds a new tree: another one in the same file, for example For and Against, or a separate file. Switch between the trees of one file with the tabs at the top. Tap the open tab to rename or delete it.",
   "Убрать вопрос «{q}»": "Remove the question “{q}”",
   "Свой вопрос для этого дерева": "Your own question for this tree",
   "Добавить вопрос": "Add question",
   "оппонент": "opponent",
   "План речи собирается из дерева. Сначала напиши тезис.": "The speech plan is built from the tree. Write a claim first.",
   "Здесь пока пусто. Нажми «Тезис», чтобы начать схему.": "It's empty here. Tap “Claim” to start the tree.",
-  "Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.": "Write a thought and press the bottom-right key on the keyboard: the next block starts by itself, with its question already filled in.",
-  "Быстрых вопросов семь, и они подставляются по очереди: ответь на один и переходи к следующему. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.": "There are seven quick questions, and they come up in order: answer one and move to the next. The buttons show a number and a short word; the full question is on the arrow. Tap an arrow label to see every question at once. On desktop, select a block and press a digit from 1 to 7 to start a block with that question below it. While typing, Alt plus a digit changes the question.",
+  "Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам. Между ними будет простая стрелка, вопрос на неё выбирается кнопкой под полем.": "Write a thought and press the bottom-right key on the keyboard: the next block starts by itself. The arrow between them is plain; pick a question for it with the buttons below the text.",
+  "Новая стрелка появляется без вопроса. Быстрых вопросов семь: выбери кнопку под полем или нажми на саму стрелку позже, и откроются все сразу. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Повторное нажатие на выбранный вопрос убирает его. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.": "A new arrow starts without a question. There are seven quick questions: pick one with the buttons below the text, or tap the arrow later to see them all. The buttons show a number and a short word; the full question is on the arrow. Tap the chosen question again to remove it. On desktop, select a block and press a digit from 1 to 7 to start a block with that question below it. While typing, Alt plus a digit changes the question.",
   "Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.": "Add your own questions with the list-and-plus button at the bottom. They belong to this tree only: a new tree starts with a clean list.",
   "План речи в меню с тремя точками собирает дерево в заметку в порядке речи: тезис, аргументы, сравнение и отбивка. Вверху видно, уложится ли она в 7 минут. Если вкладок несколько, там же есть план всех вкладок в одной заметке.": "Speech plan in the ⋮ menu turns the tree into a note in speaking order: claim, arguments, comparison and rebuttal. The top line shows whether it fits into 7 minutes. With several tabs, the same menu also has a plan for all tabs in one note.",
 };
@@ -371,6 +385,8 @@ const STUB_TOP = 16;
 const STUB_TOP_LABEL = 44;
 const STUB_BOTTOM = 22;
 const STUB_BOTTOM_LABEL = 48;
+// Стрелка без вопроса нажимается, поэтому над верхним плюсом выбранного блока для неё остаётся место.
+const STUB_BOTTOM_BARE = 40;
 
 // questions: свои вопросы этого дерева. В другие деревья они не попадают.
 const emptyDoc = () => ({ version: 2, nextId: 1, nodes: [], edges: [], questions: [] });
@@ -434,12 +450,11 @@ function placeBlock(nodes, edges, block, { parents, after, before, over }) {
   });
 }
 
-// Вопросы двух стрелок, когда блок вставляют над блоком n: сначала к новому блоку, потом от него к n.
-// Шаг делится на два таких же: «потому что» и ещё раз «потому что». Реплика так не делится: отвечает новый блок, а n его поясняет.
+// Вопросы двух стрелок, когда блок вставляют над блоком n: прежний остаётся на верхней, новая стрелка к n пустая.
+// Исключение — жёлтый блок на вопрос «Что ответит соперник?»: только этот вопрос и говорит, что слова в нём чужие.
 function splitQuestion(n, hasParents) {
-  if (!hasParents) return ['', QUESTIONS[0]];
-  const reply = sameQ(n.q, REPLY_Q) || ['Да', 'Нет'].includes(canonQ(n.q)) || (sameQ(n.q, THEIR_Q) && n.side === 'o');
-  return [n.q, reply ? QUESTIONS[0] : n.q];
+  if (!hasParents) return ['', ''];
+  return [n.q, sameQ(n.q, THEIR_Q) && n.side !== 'o' ? n.q : ''];
 }
 
 function removeBlock(doc, id) {
@@ -531,15 +546,6 @@ function addQuestion(doc, text) {
   if (same) return same;
   if (q) doc.questions.push(q);
   return q;
-}
-
-// Следующий вопрос из списка, на который в этой ветке ещё нет ответа.
-// Ответ сопернику начинает новую мысль, поэтому выше него вопросы не считаются.
-function nextQuestion(doc, ids) {
-  const above = walk(doc, ids, (d, id) => (sameQ(blockOf(d, id).q, REPLY_Q) ? [] : parentsOf(d, id)));
-  const below = ids.flatMap(id => childrenOf(doc, id));
-  const used = new Set([...above, ...below].map(id => canonQ(blockOf(doc, id).q)));
-  return questionList(doc).find(q => !used.has(canonQ(q))) || '';
 }
 
 // Свои вопросы из файла. В файлах до версии 4 списка нет: он собирается по стрелкам.
@@ -900,6 +906,62 @@ function pickMotion(list, recent, rand = Math.random) {
   return from[Math.min(from.length - 1, Math.floor(rand() * from.length))];
 }
 
+// ---------- Таймер на схеме ----------
+
+const TIMER_PRESETS = [450, 420, 390, 300];
+const TIMER_MAX = 99 * 60 + 59;
+const validTimer = sec => (Number.isInteger(sec) && sec > 0 && sec <= TIMER_MAX ? sec : TIMER_PRESETS[0]);
+
+// «7:30», «7,5», «7.5» или «7» в секунды. Непонятное время даёт null.
+function parseTimer(text) {
+  const m = /^(\d{1,2})(?::([0-5]\d)|[.,](\d{1,2}))?$/.exec(text.trim());
+  if (!m) return null;
+  const sec = Number(m[1]) * 60 + (m[2] ? Number(m[2]) : m[3] ? Math.round(Number(`0.${m[3]}`) * 60) : 0);
+  return sec > 0 ? sec : null;
+}
+
+// После нуля время идёт дальше со знаком «плюс»: видно, на сколько затянулась речь.
+function timerText(ms) {
+  const sec = Math.ceil(ms / 1000);
+  return ms > 0 ? clock(sec) : `+${clock(-sec)}`;
+}
+
+// Обратный отсчёт по часам, а не по тикам: погасший экран его не сбивает.
+class Countdown {
+  constructor(total) { this.set(total); }
+
+  set(total) {
+    this.total = total;
+    this.reset();
+  }
+
+  reset() {
+    this.left = this.total * 1000;
+    this.endAt = null;
+    this.rang = false;
+  }
+
+  get running() { return this.endAt !== null; }
+
+  get fresh() { return !this.running && this.left === this.total * 1000; }
+
+  leftMs(now = Date.now()) { return this.running ? this.endAt - now : this.left; }
+
+  toggle(now = Date.now()) {
+    if (this.running) {
+      this.left = this.leftMs(now);
+      this.endAt = null;
+    } else this.endAt = now + this.left;
+  }
+
+  // Правда ровно один раз: в первую проверку после нуля.
+  ring(now = Date.now()) {
+    if (this.rang || !this.running || this.leftMs(now) > 0) return false;
+    this.rang = true;
+    return true;
+  }
+}
+
 // Сколько осталось из 15 минут и не отстаёт ли открытая вкладка от времени.
 function trainPace(tab, elapsed) {
   if (!(elapsed >= 0)) return null;
@@ -1078,7 +1140,7 @@ function fileText(boards) {
 // Раскладка: слои сверху вниз, длинные стрелки идут через невидимые узлы,
 // линии только под прямым углом, сходящиеся ветки делят одну общую шину.
 function layout(nodes, edges, heights, widths = {}) {
-  if (!nodes.length) return { pos: {}, paths: [], arrows: [], labels: [], width: 0, height: 0 };
+  if (!nodes.length) return { pos: {}, paths: [], arrows: [], labels: [], bare: [], width: 0, height: 0 };
 
   const parents = new Map(nodes.map(n => [n.id, []]));
   const children = new Map(nodes.map(n => [n.id, []]));
@@ -1193,6 +1255,7 @@ function layout(nodes, edges, heights, widths = {}) {
   const paths = [];
   const arrows = [];
   const labels = [];
+  const bare = [];
 
   for (let r = 0; r < depth - 1; r++) {
     // Связные группы стрелок в промежутке: у каждой своя шина.
@@ -1233,7 +1296,8 @@ function layout(nodes, edges, heights, widths = {}) {
       g.channel = c;
     });
     const topH = groups.some(g => g.place === 'top' || g.place === 'mid') ? STUB_TOP_LABEL : STUB_TOP;
-    const botH = groups.some(g => g.place === 'bottom' || g.place === 'child') ? STUB_BOTTOM_LABEL : STUB_BOTTOM;
+    const botH = groups.some(g => g.place === 'bottom' || g.place === 'child') ? STUB_BOTTOM_LABEL
+      : groups.some(g => g.real.some(v => !v.node.q)) ? STUB_BOTTOM_BARE : STUB_BOTTOM;
     const gapH = topH + Math.max(ends.length - 1, 0) * CHANNEL + botH;
     const layerBottom = y[r] + layerH[r];
     y[r + 1] = layerBottom + gapH;
@@ -1250,7 +1314,11 @@ function layout(nodes, edges, heights, widths = {}) {
           paths.push({ pts, from: t.edges.get(b).from, to: t.edges.get(b).to });
         }
       }
-      g.real.forEach(b => arrows.push({ x: g.straight ? g.tops[0].x : b.x, y: y[r + 1], to: b.id }));
+      g.real.forEach(b => {
+        const x = g.straight ? g.tops[0].x : b.x;
+        arrows.push({ x, y: y[r + 1], to: b.id });
+        if (!b.node.q) bare.push({ x, y: layerBottom, h: gapH, id: b.id });
+      });
       const ids = g.real.map(v => v.id);
       const { place } = g;
       if (place === 'mid') labels.push({ x: g.tops[0].x, y: layerBottom + gapH / 2 - 4, text: g.text, ids, place });
@@ -1273,6 +1341,7 @@ function layout(nodes, edges, heights, widths = {}) {
     paths,
     arrows,
     labels,
+    bare,
     width: Math.max(...all.map(v => v.x + v.w / 2)) + MARGIN,
     height: y[depth - 1] + layerH[depth - 1] + MARGIN,
   };
@@ -1392,23 +1461,23 @@ const READABLE_ZOOM = 0.9;
 const MIN_FIT_ZOOM = 0.3;
 const SAVE_DELAY_MS = 250;
 
-const TIP_START_RU = 'Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам, а вопрос к нему уже подставлен.';
+const TIP_START_RU = 'Напиши мысль и нажми кнопку справа внизу на клавиатуре: следующий блок начнётся сам. Между ними будет простая стрелка, вопрос на неё выбирается кнопкой под полем.';
 const TIP_SELECT_RU = 'Плюс снизу начинает следующий блок, плюсы по бокам ставят блок слева или справа, плюс сверху вставляет блок между этим и верхним. Удержи блок, чтобы перенести его.';
 const HELP_LINES_RU = [
   'Нажми на блок: плюсы появятся с четырёх сторон. Нижний начинает следующий блок, боковые ставят блок слева или справа. Верхний вставляет блок между этим и верхним, чтобы подробнее объяснить мысль: ветка ниже остаётся на месте. Значок возле нижнего плюса сворачивает ветку.',
   'Кнопка справа внизу на клавиатуре сохраняет блок и сразу начинает следующий. «Рядом» начинает соседний блок.',
-  'Быстрых вопросов семь, и они подставляются по очереди: ответь на один и переходи к следующему. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Нажми на подпись стрелки, чтобы увидеть все вопросы сразу. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.',
+  'Новая стрелка появляется без вопроса. Быстрых вопросов семь: выбери кнопку под полем или нажми на саму стрелку позже, и откроются все сразу. На кнопках стоят номер и короткое слово, полный вопрос виден на стрелке. Повторное нажатие на выбранный вопрос убирает его. На ПК выбери блок и нажми цифру от 1 до 7: под ним начнётся блок с этим вопросом. Во время ввода вопрос меняется клавишей Alt с цифрой.',
   'Свои вопросы добавляются кнопкой со списком и плюсом внизу. Они видны только в этом дереве, в новом дереве список чистый.',
-  'В одном файле может быть несколько деревьев, например «За» и «Против». Второе добавляет кнопка внизу, дальше деревья переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.',
+  'Новое дерево добавляет кнопка с плюсом слева вверху: ещё одно в этот же файл, например «За» и «Против», или отдельным файлом. Деревья одного файла переключаются вкладками сверху. Нажми на открытую вкладку, чтобы переименовать или удалить её.',
   'План речи в меню с тремя точками собирает дерево в заметку в порядке речи: тезис, аргументы, сравнение и отбивка. Вверху видно, уложится ли она в 7 минут. Если вкладок несколько, там же есть план всех вкладок в одной заметке.',
-  'Тренировка открывается значком таймера: на телефоне он в меню действий (кнопка с тремя полосками внизу), на ПК на левой панели. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».',
+  'Тренировка речи открывается из меню с тремя точками. Там случайная резолюция, 15 минут подготовки по шагам и 7 минут речи. Каждая тренировка сохраняется заметкой в папке «Тренировки».',
+  'Таймер справа вверху: нажми на время, чтобы запустить или остановить его. Стрелка рядом выбирает минуты, у остановленного таймера на её месте кнопка «сначала». После нуля он показывает, на сколько ты говоришь дольше.',
   'Повторное нажатие на выбранный блок открывает правку текста.',
   'Удержи блок и перетащи: на середину другого блока, чтобы поставить под него, на его край, чтобы поставить рядом.',
   'Кнопка «Оппонент» перекрашивает блок вместе с веткой. «Ответить» у блока соперника начинает твой ответ на него. «Свести» соединяет несколько веток в один блок.',
   'Экспорт в PDF находится в меню с тремя точками в правом верхнем углу. Файл появится рядом со схемой, в нём всё дерево целиком на белом фоне.',
 ];
 
-const siblingQuestion = q => (canonQ(q) === 'Да' ? tr('Нет') : q);
 
 // Поля и рамка блока по горизонтали: столько ширины не достаётся тексту.
 const TEXT_INSET = 22;
@@ -1418,6 +1487,13 @@ function el(parent, tag, cls, text) {
   if (cls) e.className = cls;
   if (text !== undefined) e.textContent = text;
   if (parent) parent.appendChild(e);
+  return e;
+}
+
+// Android подтягивает палец к ближайшему элементу, который слушает нажатия. Сами нажатия разбирает onTap,
+// а без этой пометки касание по середине выбранного блока доставалось бы плюсу над ним.
+function tappable(e) {
+  e.addEventListener('click', () => {});
   return e;
 }
 
@@ -1596,9 +1672,11 @@ class LogicTreeView extends TextFileView {
       fold: this.buildHandle('fold', tr('Свернуть или развернуть ветку'), 'chevron-up', () => this.toggleFold(this.sel)),
     };
     this.ghost = el(this.viewport, 'div', 'lt-ghost');
-    this.tabs = el(this.viewport, 'div', 'lt-tabs');
-    this.tabs.hide();
-    this.tabs.addEventListener('pointerdown', e => e.stopPropagation());
+    // Верхний ряд: слева деревья файла, справа таймер.
+    this.top = el(this.viewport, 'div', 'lt-top');
+    this.tabs = el(this.top, 'div', 'lt-tabs');
+    this.buildTimer();
+    [this.tabs, this.timer].forEach(x => x.addEventListener('pointerdown', e => e.stopPropagation()));
     // Нажатие по схеме не забирает фокус у полей, поэтому имя дерева сохраняется здесь.
     this.viewport.addEventListener('pointerdown', () => this.endRename(true));
     this.hint = el(this.viewport, 'div', 'lt-hint');
@@ -1711,6 +1789,48 @@ class LogicTreeView extends TextFileView {
     });
   }
 
+  // Маленький таймер выступления. Время общее для всех деревьев, поэтому переход между ними его не сбивает.
+  buildTimer() {
+    this.timer = el(this.top, 'div', 'lt-timer');
+    this.timerGo = el(this.timer, 'button', 'lt-timer-go');
+    this.timerIcon = el(this.timerGo, 'span', 'lt-timer-icon');
+    this.timerTime = el(this.timerGo, 'span', 'lt-timer-time');
+    this.timerGo.addEventListener('click', () => this.plugin.toggleTimer());
+    this.timerMore = el(this.timer, 'button', 'lt-timer-more');
+    this.timerMore.addEventListener('click', e => {
+      if (this.plugin.countdown.fresh) this.showTimerMenu(e);
+      else this.plugin.resetTimer();
+    });
+    this.paintTimer();
+  }
+
+  paintTimer() {
+    const { countdown } = this.plugin;
+    const { running, fresh } = countdown;
+    const ms = countdown.leftMs();
+    const text = timerText(ms);
+    if (this.timerTime.textContent !== text) this.timerTime.textContent = text;
+    this.timer.classList.toggle('is-late', ms <= 0);
+    const look = running ? 'run' : fresh ? 'fresh' : 'pause';
+    if (this.timer.dataset.look === look) return;
+    this.timer.dataset.look = look;
+    setIcon(this.timerIcon, running ? 'pause' : 'play');
+    this.timerGo.setAttribute('aria-label', running ? tr('Остановить таймер') : tr('Запустить таймер'));
+    // Пока таймер идёт, второй кнопки нет: случайное нажатие сбросило бы время посреди речи.
+    this.timerMore.setCssProps({ 'display': running ? 'none' : '' });
+    setIcon(this.timerMore, fresh ? 'chevron-down' : 'rotate-ccw');
+    this.timerMore.setAttribute('aria-label', fresh ? tr('Сколько минут') : tr('Таймер сначала'));
+  }
+
+  showTimerMenu(e) {
+    const menu = new Menu();
+    const { total } = this.plugin.countdown;
+    const list = TIMER_PRESETS.includes(total) ? TIMER_PRESETS : [total, ...TIMER_PRESETS];
+    list.forEach(sec => menu.addItem(item => item.setTitle(clock(sec)).setIcon('timer').setChecked(sec === total).onClick(() => this.plugin.setTimer(sec))));
+    menu.addItem(item => item.setTitle(tr('Своё время…')).setIcon('pencil').onClick(() => new TimerModal(this.app, sec => this.plugin.setTimer(sec)).open()));
+    menu.showAtMouseEvent(e);
+  }
+
   buildHandle(action, label, icon, onClick) {
     const b = button(this.overlay, 'lt-handle', label, onClick, icon);
     b.dataset.action = action;
@@ -1821,6 +1941,7 @@ class LogicTreeView extends TextFileView {
     const points = new Map();
     let moved = 0;
     let downTarget = null;
+    let tapped = false;
     let pressTimer = null;
     const clearPress = () => {
       window.clearTimeout(pressTimer);
@@ -1885,8 +2006,20 @@ class LogicTreeView extends TextFileView {
         if (!points.size) this.endDrag(e.type === 'pointerup');
         return;
       }
-      if (e.type === 'pointerup' && !points.size && moved <= TAP_SLOP && downTarget) this.onTap(downTarget);
+      if (e.type === 'pointerup' && !points.size && moved <= TAP_SLOP && downTarget) {
+        this.onTap(downTarget);
+        tapped = true;
+      }
     };
+    // Касание уже разобрано, а следом браузер шлёт ещё и click. К этому времени под пальцем может стоять
+    // только что появившийся плюс или кнопка панели, и он нажался бы сам собой.
+    this.contentEl.addEventListener('pointerdown', () => { tapped = false; }, true);
+    this.contentEl.addEventListener('click', e => {
+      if (!tapped || !e.detail) return;
+      tapped = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
     vp.addEventListener('pointerup', release);
     vp.addEventListener('pointercancel', release);
     vp.addEventListener('lostpointercapture', release);
@@ -1953,7 +2086,7 @@ class LogicTreeView extends TextFileView {
   topReserve() {
     const box = this.viewport.getBoundingClientRect();
     let bottom = box.top;
-    [this.tabs, this.tip, this.hint].forEach(x => {
+    [this.top, this.tip, this.hint].forEach(x => {
       if (x.style.display === 'none') return;
       bottom = Math.max(bottom, x.getBoundingClientRect().bottom);
     });
@@ -2107,7 +2240,7 @@ class LogicTreeView extends TextFileView {
       alive.add(n.id);
       let b = this.boxes.get(n.id);
       if (!b) {
-        b = el(this.layer, 'div', 'lt-node');
+        b = tappable(el(this.layer, 'div', 'lt-node'));
         b.dataset.id = n.id;
         el(b, 'span', 'lt-text');
         setIcon(el(b, 'span', 'lt-check'), 'check');
@@ -2147,10 +2280,17 @@ class LogicTreeView extends TextFileView {
     this.svg.setAttribute('height', g.height);
     this.labels.textContent = '';
     g.labels.forEach(l => {
-      const t = el(this.labels, 'div', `lt-label${l.place === 'child' ? ' lt-label-narrow' : ''}`, l.text);
+      const t = tappable(el(this.labels, 'div', `lt-label${l.place === 'child' ? ' lt-label-narrow' : ''}`, l.text));
       t.setCssProps({ 'left': `${l.x}px` });
       t.setCssProps({ 'top': `${l.y}px` });
       t.dataset.ids = l.ids.join(',');
+    });
+    // Стрелка без вопроса выглядит просто стрелкой, но нажимается: так вопрос выбирают позже.
+    g.bare.forEach(b => {
+      if (b.id === DRAFT) return;
+      const t = tappable(el(this.labels, 'div', 'lt-bare'));
+      t.setCssProps({ 'left': `${b.x}px`, 'top': `${b.y}px`, 'height': `${b.h}px` });
+      t.dataset.ids = b.id;
     });
     this.placeEditor();
     this.apply();
@@ -2277,23 +2417,42 @@ class LogicTreeView extends TextFileView {
 
   paintTabs() {
     const several = this.boards.length > 1;
-    this.tabs.toggle(several);
-    this.contentEl.classList.toggle('lt-has-tabs', several);
+    this.top.setCssProps({ 'display': this.broken === null ? '' : 'none' });
     const key = JSON.stringify([this.board, this.boards.map(b => b.name)]);
     if (this.renaming || key === this.tabsKey) return;
     this.tabsKey = key;
     this.tabs.textContent = '';
-    if (!several) return;
-    this.boards.forEach((b, i) => {
-      const on = i === this.board;
-      const tab = button(this.tabs, `lt-tab${on ? ' is-on' : ''}`, b.name, e => (on ? this.showTabMenu(e) : this.openBoard(i)));
-      tab.setAttribute('aria-pressed', String(on));
-      if (!on) return;
-      setIcon(el(tab, 'span', 'lt-tab-more'), 'chevron-down');
-      this.tabOn = tab;
-    });
-    button(this.tabs, 'lt-tab lt-tab-add', tr('Добавить дерево'), () => this.newBoard(), 'plus');
-    this.tabOn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.tabOn = null;
+    if (several) {
+      this.boards.forEach((b, i) => {
+        const on = i === this.board;
+        const tab = button(this.tabs, `lt-tab${on ? ' is-on' : ''}`, b.name, e => (on ? this.showTabMenu(e) : this.openBoard(i)));
+        tab.setAttribute('aria-pressed', String(on));
+        if (!on) return;
+        setIcon(el(tab, 'span', 'lt-tab-more'), 'chevron-down');
+        this.tabOn = tab;
+      });
+    }
+    // Пока дерево одно, у плюса есть слово: иначе непонятно, что он добавляет.
+    const add = el(this.tabs, 'button', `lt-tab lt-tab-add${several ? '' : ' is-only'}`);
+    setIcon(el(add, 'span', 'lt-tab-plus'), 'plus');
+    if (!several) el(add, 'span', '', tr('Дерево|кнопка'));
+    add.setAttribute('aria-label', tr('Добавить дерево'));
+    add.addEventListener('click', e => this.showAddMenu(e));
+    if (this.tabOn) this.tabOn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  showAddMenu(e) {
+    const menu = new Menu();
+    menu.addItem(item => item.setTitle(tr('Ещё дерево в этом файле')).setIcon('copy-plus').onClick(() => this.newBoard()));
+    menu.addItem(item => item.setTitle(tr('Новый файл с деревом')).setIcon('file-plus').onClick(() => this.newFile()));
+    menu.showAtMouseEvent(e);
+  }
+
+  newFile() {
+    this.endRename(true);
+    if (this.edit) this.finishEdit();
+    this.plugin.createTree();
   }
 
   showTabMenu(e) {
@@ -2431,8 +2590,6 @@ class LogicTreeView extends TextFileView {
     const fit = button(this.pill, 'lt-btn', tr('Вся схема'), () => this.fit(true), 'maximize');
     fit.disabled = !this.doc.nodes.length;
     button(this.pill, 'lt-btn lt-pill-questions', tr('Вопросы этого дерева'), () => this.openQuestions(), 'list-plus');
-    // Дальше деревья добавляются плюсом возле вкладок.
-    if (this.boards.length === 1) button(this.pill, 'lt-btn', tr('Добавить второе дерево'), () => this.newBoard(), 'copy-plus');
     const add = el(this.pill, 'button', 'lt-btn lt-primary lt-add');
     setIcon(el(add, 'span', 'lt-add-icon'), 'plus');
     el(add, 'span', '', tr('Тезис|кнопка'));
@@ -2714,30 +2871,30 @@ class LogicTreeView extends TextFileView {
     }
     const { side } = this.edit;
     const id = this.commitDraft();
-    this.beginDraft({ parents: [id], q: nextQuestion(this.doc, [id]), side });
+    this.beginDraft({ parents: [id], q: '', side });
   }
 
   onBeside() {
     const { edit } = this;
     if (!edit || edit.kind !== 'draft' || edit.over) return;
     if (this.editor.value.trim()) {
-      const { parents, q, side } = edit;
+      const { parents, side } = edit;
       const id = this.commitDraft();
-      this.beginDraft({ parents, q: siblingQuestion(q), side, after: id });
+      this.beginDraft({ parents, q: '', side, after: id });
       return;
     }
     const base = this.node(edit.parents[0]);
     if (!base) return;
-    this.beginDraft({ parents: parentsOf(this.doc, base.id), q: siblingQuestion(base.q), side: base.side || '', after: base.id });
+    this.beginDraft({ parents: parentsOf(this.doc, base.id), q: '', side: base.side || '', after: base.id });
   }
 
-  // Без вопроса подставляется следующий по очереди.
+  // Новая стрелка без вопроса. Он приходит сюда, только если его уже выбрали цифрой.
   onHandleBelow(q) {
     const n = this.node(this.sel);
     if (!n) return;
     this.markTip('select');
     if (n.collapsed) delete n.collapsed;
-    this.beginDraft({ parents: [n.id], q: q || nextQuestion(this.doc, [n.id]), side: n.side || '' });
+    this.beginDraft({ parents: [n.id], q: q || '', side: n.side || '' });
   }
 
   // Ответ на блок: новый блок под ним цветом другой стороны.
@@ -2753,7 +2910,7 @@ class LogicTreeView extends TextFileView {
     const n = this.node(this.sel);
     if (!n) return;
     this.markTip('select');
-    this.beginDraft({ parents: parentsOf(this.doc, n.id), q: siblingQuestion(n.q), side: n.side || '', [where]: n.id });
+    this.beginDraft({ parents: parentsOf(this.doc, n.id), q: '', side: n.side || '', [where]: n.id });
   }
 
   // Новый блок встаёт на стрелку между выбранным блоком и тем, что над ним.
@@ -2810,7 +2967,7 @@ class LogicTreeView extends TextFileView {
     // Список общий у всех деревьев файла, поэтому меняется он сам, а не его копия.
     const { questions } = this.doc;
     questions.splice(questions.indexOf(q), 1);
-    if (this.edit && this.edit.kind === 'draft' && this.edit.q === q) this.edit.q = nextQuestion(this.doc, this.edit.parents);
+    if (this.edit && this.edit.kind === 'draft' && this.edit.q === q) this.edit.q = '';
     this.scheduleSave();
     this.render();
   }
@@ -2929,7 +3086,7 @@ class LogicTreeView extends TextFileView {
     if (this.marked.size < 2) return;
     const parents = [...this.marked];
     const first = this.node(parents[0]);
-    this.beginDraft({ parents, q: nextQuestion(this.doc, parents), side: first && first.side === 'o' ? 'o' : '' });
+    this.beginDraft({ parents, q: '', side: first && first.side === 'o' ? 'o' : '' });
   }
 
   toggleSide() {
@@ -3088,11 +3245,14 @@ class LogicTreeView extends TextFileView {
     if (this.broken !== null) return;
     // Раздел «action» стоит в начале меню: на телефоне оно длинное, и пункты внизу не видны без прокрутки.
     const add = (title, icon, fn) => menu.addItem(item => item.setTitle(title).setIcon(icon).setSection('action').onClick(fn));
+    // В Obsidian 1.16 на телефоне больше нет меню со значками плагинов, поэтому новое дерево и тренировка открываются и отсюда.
+    add(tr('Новое дерево'), 'network', () => this.newFile());
     add(tr('План речи'), 'scroll-text', () => this.openSpeechPlan());
     if (this.boards.length > 1) add(tr('План речи всех вкладок'), 'scroll', () => this.openSpeechPlan(true));
     add(tr('Экспорт в PDF'), 'file-down', () => this.exportPdf());
-    add(tr('Вопросы этого дерева'), 'list-plus', () => this.openQuestions());
     add(tr('Как пользоваться'), 'info', () => this.showHelp());
+    add(tr('Тренировка речи'), 'timer', () => this.plugin.openTrainer());
+    add(tr('Вопросы этого дерева'), 'list-plus', () => this.openQuestions());
   }
 
   // Рисует всё дерево целиком, вместе со свёрнутыми ветками, своей раскладкой: от экрана она не зависит.
@@ -3227,7 +3387,7 @@ class LogicTreeView extends TextFileView {
   onTap(target) {
     if (!target.closest) return;
     const count = target.closest('.lt-count');
-    const label = target.closest('.lt-label');
+    const label = target.closest('.lt-label, .lt-bare');
     const box = target.closest('.lt-node');
     const id = box ? box.dataset.id : null;
 
@@ -3740,6 +3900,42 @@ class TrainerView extends ItemView {
   }
 }
 
+class TimerModal extends Modal {
+  constructor(app, onPick) {
+    super(app);
+    this.onPick = onPick;
+  }
+
+  onOpen() {
+    this.titleEl.textContent = tr('Своё время');
+    let text = '';
+    const save = () => {
+      const sec = parseTimer(text);
+      if (!sec) {
+        new Notice(tr('Напиши минуты так: 7:30 или 7,5'));
+        return;
+      }
+      this.close();
+      this.onPick(sec);
+    };
+    new Setting(this.contentEl)
+      .setName(tr('Минуты'))
+      .setDesc(tr('Например, 7:30 или 7,5'))
+      .addText(field => {
+        field.setPlaceholder('7:30').onChange(value => { text = value; });
+        field.inputEl.setAttribute('enterkeyhint', 'done');
+        field.inputEl.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' || e.isComposing) return;
+          e.preventDefault();
+          save();
+        });
+      });
+    new Setting(this.contentEl).addButton(b => b.setButtonText(tr('Поставить')).setCta().onClick(save));
+  }
+
+  onClose() { this.contentEl.empty(); }
+}
+
 class LogicTreeSettingTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
@@ -3774,17 +3970,32 @@ class LogicTreePlugin extends obsidian.Plugin {
     this.applyLanguage();
     this.addSettingTab(new LogicTreeSettingTab(this.app, this));
     this.data.training = parseTraining(this.data.training);
+    this.countdown = new Countdown(validTimer(this.data.timer));
+    this.awake = null;
+    // Система сама снимает запрет гасить экран, когда приложение уходит в фон.
+    this.registerDomEvent(activeDocument, 'visibilitychange', () => {
+      if (activeDocument.visibilityState === 'visible') this.keepAwake();
+    });
     this.data.recentMotions = Array.isArray(this.data.recentMotions) ? this.data.recentMotions.filter(m => typeof m === 'string') : [];
     this.registerView(VIEW_TYPE, leaf => new LogicTreeView(leaf, this));
     this.registerView(TRAIN_VIEW, leaf => new TrainerView(leaf, this));
     this.registerExtensions([EXTENSION], VIEW_TYPE);
     this.registerEvent(this.app.workspace.on('active-leaf-change', () => this.syncNav()));
+    // Obsidian возвращает свою панель вместе с уходом клавиатуры, даже если блок ещё выбран.
+    this.registerDomEvent(window, 'keyboardWillHide', () => this.syncNav());
+    // Новое дерево прямо в нужной папке: удержать папку в списке файлов, на ПК правая кнопка мыши.
+    this.registerEvent(this.app.workspace.on('file-menu', (menu, folder) => {
+      if (!(folder instanceof TFolder)) return;
+      menu.addItem(item => item.setTitle(tr('Новое дерево')).setIcon('network').setSection('action-primary').onClick(() => this.createTree(folder)));
+    }));
     this.addRibbonIcon('network', tr('Новое дерево'), () => this.createTree());
     this.addRibbonIcon('timer', tr('Тренировка речи'), () => this.openTrainer());
-    this.addCommand({ id: 'new-tree', name: tr('Новое дерево'), callback: () => this.createTree() });
+    // Значок виден, когда команду ставят кнопкой на панель Obsidian: без него там знак вопроса.
+    this.addCommand({ id: 'new-tree', name: tr('Новое дерево'), icon: 'network', callback: () => this.createTree() });
     this.addCommand({
       id: 'export-pdf',
       name: tr('Экспорт в PDF'),
+      icon: 'file-down',
       checkCallback: checking => {
         const view = this.app.workspace.getActiveViewOfType(LogicTreeView);
         if (view && !checking) view.exportPdf();
@@ -3794,6 +4005,7 @@ class LogicTreePlugin extends obsidian.Plugin {
     this.addCommand({
       id: 'speech-plan',
       name: tr('План речи'),
+      icon: 'scroll-text',
       checkCallback: checking => {
         const view = this.app.workspace.getActiveViewOfType(LogicTreeView);
         if (view && !checking) view.openSpeechPlan();
@@ -3803,13 +4015,14 @@ class LogicTreePlugin extends obsidian.Plugin {
     this.addCommand({
       id: 'speech-plan-all',
       name: tr('План речи всех вкладок'),
+      icon: 'scroll-text',
       checkCallback: checking => {
         const view = this.app.workspace.getActiveViewOfType(LogicTreeView);
         if (view && !checking) view.openSpeechPlan(true);
         return Boolean(view);
       },
     });
-    this.addCommand({ id: 'trainer', name: tr('Тренировка речи'), callback: () => this.openTrainer() });
+    this.addCommand({ id: 'trainer', name: tr('Тренировка речи'), icon: 'timer', callback: () => this.openTrainer() });
   }
 
   async openTrainer() {
@@ -3831,6 +4044,10 @@ class LogicTreePlugin extends obsidian.Plugin {
 
   onunload() {
     activeDocument.body.classList.remove('lt-nav-hidden');
+    this.syncNativeNav(false);
+    window.clearInterval(this.ticker);
+    this.countdown.reset();
+    this.keepAwake();
     if (!this.prefsTimer) return;
     window.clearTimeout(this.prefsTimer);
     this.saveData(this.data);
@@ -3841,6 +4058,17 @@ class LogicTreePlugin extends obsidian.Plugin {
     const view = this.app.workspace.getActiveViewOfType(LogicTreeView);
     const hide = Boolean(view && view.contentEl.classList.contains('lt-hide-nav'));
     activeDocument.body.classList.toggle('lt-nav-hidden', hide);
+    this.syncNativeNav(hide);
+  }
+
+  // В новом интерфейсе Obsidian 1.16 панель рисует сама система, и стили её не прячут: она закрыла бы кнопки блока.
+  // Поэтому её прячет тот же метод, которым Obsidian убирает панель на время ввода.
+  syncNativeNav(hide) {
+    const bar = this.app.mobileNavbar;
+    if (!bar || !bar.hide || !bar.show || !activeDocument.body.classList.contains('has-native-chrome')) return;
+    if (hide) bar.hide();
+    else if (this.navAway) bar.show();
+    this.navAway = hide;
   }
 
   savePrefs() {
@@ -3851,9 +4079,55 @@ class LogicTreePlugin extends obsidian.Plugin {
     }, 500);
   }
 
-  async createTree() {
+  // ---------- Таймер ----------
+
+  toggleTimer() {
+    this.countdown.toggle();
+    window.clearInterval(this.ticker);
+    if (this.countdown.running) this.ticker = window.setInterval(() => this.showTimer(), 250);
+    this.showTimer();
+    this.keepAwake();
+  }
+
+  resetTimer() {
+    this.countdown.reset();
+    this.showTimer();
+  }
+
+  setTimer(sec) {
+    this.countdown.set(sec);
+    this.data.timer = sec;
+    this.savePrefs();
+    this.showTimer();
+  }
+
+  showTimer() {
+    if (this.countdown.ring() && navigator.vibrate) navigator.vibrate([250, 120, 250]);
+    this.app.workspace.getLeavesOfType(VIEW_TYPE).forEach(leaf => {
+      if (leaf.view instanceof LogicTreeView) leaf.view.paintTimer();
+    });
+  }
+
+  // Пока таймер идёт, экран телефона не гаснет. Где система этого не умеет, таймер просто считает дальше.
+  async keepAwake() {
+    try {
+      if (!this.countdown.running) {
+        const lock = this.awake;
+        this.awake = null;
+        if (lock) await lock.release();
+        return;
+      }
+      if (this.awake && !this.awake.released) return;
+      const lock = await navigator.wakeLock.request('screen');
+      // Пока система отвечала, таймер могли остановить или запустить снова.
+      if (this.countdown.running && !(this.awake && !this.awake.released)) this.awake = lock;
+      else await lock.release();
+    } catch { /* экран погаснет как обычно */ }
+  }
+
+  async createTree(where) {
     const active = this.app.workspace.getActiveFile();
-    const folder = this.app.fileManager.getNewFileParent(active ? active.path : '');
+    const folder = where || this.app.fileManager.getNewFileParent(active ? active.path : '');
     const base = folder.path === '/' ? '' : `${folder.path}/`;
     let n = 1;
     let path = normalizePath(`${base}${tr('Дерево {n}', { n: 1 })}.${EXTENSION}`);
@@ -3899,7 +4173,6 @@ Object.assign(module.exports, {
   QUESTIONS,
   questionList,
   addQuestion,
-  nextQuestion,
   layout,
   parseDoc,
   parseFile,
@@ -3931,6 +4204,9 @@ Object.assign(module.exports, {
   motionBank,
   pickMotion,
   clock,
+  parseTimer,
+  timerText,
+  Countdown,
   trainPace,
   speakPart,
   sheetParts,

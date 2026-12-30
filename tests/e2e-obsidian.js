@@ -300,10 +300,12 @@ async function tapBackground() {
   const c = await ev(`(() => {
     const v = ltRoot().querySelector('.lt-viewport');
     const r = v.getBoundingClientRect();
-    for (let y = r.top + 14; y < r.bottom - 150; y += 12) {
+    for (let y = r.top + 64; y < r.bottom - 150; y += 12) { // ниже верхнего ряда: у края кнопки палец попадает в неё
       for (let x = r.left + 14; x < r.right - 14; x += 12) {
         const e = document.elementFromPoint(x, y);
-        if (e && (e === v || e.classList.contains('lt-stage') || e.classList.contains('lt-layer'))) return { x, y };
+        // Рядом с блоком палец попадает в блок, поэтому пустым считается место, где он не близко.
+        const near = [...ltRoot().querySelectorAll('.lt-node, .lt-label, .lt-bare, .lt-handle, .lt-editor')].some(b => { const q = b.getBoundingClientRect(); return q.width && x > q.left - 26 && x < q.right + 26 && y > q.top - 26 && y < q.bottom + 26; });
+        if (!near && e && (e === v || e.classList.contains('lt-stage') || e.classList.contains('lt-layer'))) return { x, y };
       }
     }
     return null;
@@ -340,14 +342,14 @@ async function menu(item) {
   await sleep(200);
 }
 // Меню с тремя точками в правом верхнем углу вкладки: возвращает место пункта на экране.
-async function paneMenu(item) {
+async function paneMenu(item, below = false) {
   // Всплывающее уведомление Obsidian ложится поверх кнопки и забирает первое нажатие.
   await ev(`document.querySelectorAll('.notice').forEach(n => n.remove())`);
   const more = await ev(`(() => { const all = [...document.querySelectorAll('.workspace-leaf.mod-active .view-actions .clickable-icon, .workspace-leaf.mod-active .view-header .view-action')].filter(x => x.getBoundingClientRect().width > 0); const e = all[all.length - 1]; return e ? ltCenter(e) : null; })()`);
   assert.ok(more, 'нет кнопки с тремя точками');
   await tap(more.x, more.y);
   await sleep(400);
-  const c = await ev(`(() => { const e = [...document.querySelectorAll('.menu .menu-item')].find(m => m.querySelector('.menu-item-title') && m.querySelector('.menu-item-title').textContent === ${JSON.stringify(item)}); return e ? ltCenter(e) : null; })()`);
+  const c = await ev(`(() => { const e = [...document.querySelectorAll('.menu .menu-item')].find(m => m.querySelector('.menu-item-title') && m.querySelector('.menu-item-title').textContent === ${JSON.stringify(item)}); if (e && ${below}) e.scrollIntoView({ block: 'center' }); return e ? ltCenter(e) : null; })()`);
   assert.ok(c, `в меню с тремя точками нет пункта: ${item}`);
   assert.ok(c.y < await ev(`innerHeight`) - 20, `пункт виден без прокрутки: y=${c.y}`);
   return c;
@@ -442,16 +444,20 @@ const keyboard = async open => {
   await key('Enter');
   await key('Escape');
   const labelAt = () => ev(`ltCenter(ltFind('.lt-label'))`);
-  let at = await labelAt();
+  await step('ПК: новая стрелка без вопроса и без подписи', async () => {
+    assert.strictEqual((await blockData('Блок на ПК')).q, '');
+    assert.strictEqual(await ev(`ltRoot().querySelectorAll('.lt-label').length`), 0);
+  });
+  let at = await ev(`ltCenter(ltFind('.lt-bare'))`);
   await click(at.x, at.y);
   let third;
-  await step('ПК: нажатие на подпись показывает все вопросы сразу, без прокрутки', async () => {
+  await step('ПК: нажатие на стрелку показывает все вопросы сразу, без прокрутки', async () => {
     const p = await panel();
     assert.strictEqual(p.mode, 'question');
     assert.ok(p.shown && p.inside && p.onScreen && p.noScroll, JSON.stringify(p));
     assert.deepStrictEqual(p.list, QUICK);
     assert.strictEqual(p.badge, '"1"', 'на ПК у вопросов есть цифры');
-    assert.deepStrictEqual(p.on, [QUICK[0]]);
+    assert.deepStrictEqual(p.on, []);
     [, , third] = p.list;
     await shot('01b-desktop-questions');
   });
@@ -551,20 +557,25 @@ const keyboard = async open => {
 
   await type('ЭП ограничит количество туристов в туристических городах');
   await key('Enter');
-  await step('Вопрос подставляется сам', async () => {
+  await step('Новый блок начинается с простой стрелки, вопросы ждут под полем', async () => {
     const s = await state();
-    assert.strictEqual(s.edit.q, QUICK[0]);
+    assert.strictEqual(s.edit.q, '');
     assert.ok(s.focused, 'клавиатура не должна закрываться');
+    assert.strictEqual(await ev(`ltRoot().querySelectorAll('.lt-label, .lt-chip.is-on').length`), 0);
+    await shot('44-1-plain-arrow');
   });
+  await chip(QUICK[0]);
   await type('Становится слишком много людей в городе');
   await key('Enter');
-  await step('Вопросы идут по очереди', async () => {
-    assert.strictEqual((await state()).edit.q, QUICK[1]);
+  await step('Выбранный вопрос остаётся у своего блока, следующая стрелка снова простая', async () => {
+    assert.strictEqual((await state()).edit.q, '');
     assert.strictEqual((await blockData('Становится слишком много людей в городе')).q, QUICK[0]);
   });
+  await chip(QUICK[1]);
   await type('Некоторые города привлекают больше людей');
   await key('Enter');
-  await step('Очередь вопросов продолжается, выбранный виден в строке', async () => {
+  await chip(QUICK[2]);
+  await step('Выбранный вопрос виден в строке', async () => {
     assert.strictEqual((await state()).edit.q, QUICK[2]);
     assert.strictEqual(await ev(`ltFind('.lt-chip.is-on').textContent`), WORDS[2]);
   });
@@ -596,9 +607,6 @@ const keyboard = async open => {
     assert.strictEqual(s.edit.value, '');
     assert.strictEqual((await blockData('Отдых лучше')).q, QUICK[1]);
   });
-  await step('Вопрос, на который уже есть ответ, не подставляется снова', async () => {
-    assert.strictEqual((await state()).edit.q, QUICK[2]);
-  });
   await tapIn('.lt-strip-all', undefined, 'Все вопросы');
   await step('Во время ввода панель вопросов открывается, клавиатура остаётся', async () => {
     const p = await panel();
@@ -617,15 +625,17 @@ const keyboard = async open => {
   });
   await type('Курорт');
   await beside();
-  await step('«Рядом» с текстом добавляет соседний блок с тем же вопросом', async () => {
+  await step('«Рядом» с текстом добавляет соседний блок, его стрелка тоже простая', async () => {
     const s = await state();
     assert.ok(s.nodes.includes('Курорт'));
     assert.deepStrictEqual(s.edit.parents, ['Отдых лучше']);
-    assert.strictEqual(s.edit.q, QUICK[3]);
+    assert.strictEqual(s.edit.q, '');
     assert.ok(s.focused);
   });
+  await pick(QUICK[3]);
   await type('Исторические объекты');
   await beside();
+  await pick(QUICK[3]);
   await type('Культурные объекты');
   await key('Enter');
   await step('После «Готово» начат блок ниже', async () => {
@@ -635,7 +645,7 @@ const keyboard = async open => {
   await step('«Рядом» на пустом блоке переставляет его к соседям', async () => {
     const s = await state();
     assert.deepStrictEqual(s.edit.parents, ['Отдых лучше']);
-    assert.strictEqual(s.edit.q, QUICK[3]);
+    assert.strictEqual(s.edit.q, '');
   });
   await keyboard(true);
   await step('С клавиатурой: полоска над клавиатурой, блок виден, места хватает', async () => {
@@ -723,7 +733,7 @@ const keyboard = async open => {
   await step('После сведения общий блок пишется сразу', async () => {
     const s = await state();
     assert.deepStrictEqual(s.edit.parents.slice().sort(), ['Исторические объекты', 'Культурные объекты', 'Курорт'].sort());
-    assert.strictEqual(s.edit.q, QUICK[2]);
+    assert.strictEqual(s.edit.q, '');
     assert.ok(s.focused);
   });
   await type('Туристическая нагрузка возрастает');
@@ -778,8 +788,8 @@ const keyboard = async open => {
   await fitAll();
   await tapBlock('Дорожает');
   await handle('below');
-  await step('Подставляется последний вопрос без ответа', async () => {
-    assert.strictEqual((await state()).edit.q, QUICK[4]);
+  await step('Плюс снизу тоже начинает простую стрелку', async () => {
+    assert.strictEqual((await state()).edit.q, '');
   });
   await type('Аренда жилья');
   await beside();
@@ -789,7 +799,7 @@ const keyboard = async open => {
   await step('Плюс справа начинает блок рядом', async () => {
     const s = await state();
     assert.deepStrictEqual(s.edit.parents, ['Дорожает']);
-    assert.strictEqual(s.edit.q, QUICK[4]);
+    assert.strictEqual(s.edit.q, '');
   });
   await type('Товары и услуги');
   await tapBackground();
@@ -817,7 +827,7 @@ const keyboard = async open => {
   await step('Жесты: перетаскивание двигает схему, панели не выезжают', async () => {
     const vp = await ev(`(() => { const r = ltRoot().querySelector('.lt-viewport').getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, h: r.height }; })()`);
     const before = await state();
-    await touchPath({ x: vp.l + 6, y: vp.t + 30 }, { x: vp.l + 300, y: vp.t + 30 });
+    await touchPath({ x: vp.l + 6, y: vp.t + 80 }, { x: vp.l + 300, y: vp.t + 80 });
     await sleep(400);
     const after = await state();
     assert.ok(Math.abs(after.x - before.x - 294) < 40, `сдвиг ${after.x - before.x}`);
@@ -1021,7 +1031,7 @@ const keyboard = async open => {
   await tapBlock('Старый блок');
   await handle('below');
   await step('В старом дереве подпись прежняя, а новые вопросы из быстрых', async () => {
-    assert.strictEqual((await state()).edit.q, QUICK[0]);
+    assert.strictEqual((await state()).edit.q, '');
     assert.deepStrictEqual(await ev(`ltView().stripList`), QUICK);
   });
   await key('Escape');
@@ -1080,21 +1090,20 @@ const keyboard = async open => {
   await type('Реклама вредит детям');
   await key('Enter');
   for (let i = 0; i < QUICK.length; i++) {
-    const { edit } = await state();
-    assert.strictEqual(edit.q, QUICK[i]);
+    await chip(QUICK[i]);
     await type(`Ответ ${i + 1}`);
     await key('Enter');
   }
-  await step('После быстрых подставляются свои вопросы', async () => {
-    assert.strictEqual((await state()).edit.q, 'Кто за это заплатит?');
+  await step('Свои вопросы стоят на кнопках после быстрых', async () => {
+    assert.strictEqual((await state()).edit.q, '');
+    assert.deepStrictEqual(await ev(`ltView().stripList`), [...QUICK, 'Кто за это заплатит?', 'Что скажут родители?']);
   });
+  await chip('Кто за это заплатит?');
   await type('Магазины');
   await key('Enter');
+  await chip('Что скажут родители?');
   await type('Поддержат');
   await key('Enter');
-  await step('Когда вопросы кончились, стрелка без вопроса', async () => {
-    assert.strictEqual((await state()).edit.q, '');
-  });
   await key('Escape');
   await fitAll();
   await shot('12c-all-answered');
@@ -1156,11 +1165,11 @@ const keyboard = async open => {
   });
   await type('Это не доказано');
   await key('Enter');
-  await step('Под ответом вопросы начинаются заново', async () => {
+  await step('Под ответом снова простая стрелка', async () => {
     const b = await blockData('Это не доказано');
     assert.deepStrictEqual(b.parents, ['Поддержат']);
     assert.strictEqual(b.side, '');
-    assert.strictEqual((await state()).edit.q, QUICK[0]);
+    assert.strictEqual((await state()).edit.q, '');
   });
   await key('Escape');
   await fitAll();
@@ -1504,18 +1513,31 @@ const keyboard = async open => {
     await tap(c.x, c.y);
     await sleep(300);
   };
+  // Пункт меню, которое открывает кнопка на схеме.
+  const pickMenu = async (item, picture) => {
+    await sleep(700);
+    if (picture) await shot(picture);
+    const c = await ev(`(() => { const e = [...document.querySelectorAll('.menu .menu-item')].find(m => m.querySelector('.menu-item-title').textContent === ${JSON.stringify(item)}); return e ? ltCenter(e) : null; })()`);
+    assert.ok(c, `в меню нет пункта: ${item}`);
+    await tap(c.x, c.y);
+    await sleep(300);
+  };
+  const addTree = async (item, picture) => {
+    await tapIn('.lt-tab-add', undefined, 'плюс для нового дерева');
+    await pickMenu(item, picture);
+  };
   await type('Надо запретить машины в центре');
   await key('Enter');
   await type('Станет чище воздух');
   await tapBackground();
   await fitAll();
-  await step('Пока дерево одно, вкладок нет, кнопка второго дерева помещается внизу', async () => {
+  await step('Пока дерево одно, вместо вкладок кнопка «Дерево» с плюсом', async () => {
     assert.deepStrictEqual(await tabs(), []);
     assert.strictEqual(onDisk().boards, undefined);
+    assert.strictEqual(await ev(`ltFind('.lt-tab-add').textContent`), 'Дерево');
     assert.ok(await ev(`(() => { const r = ltRoot().querySelector('.lt-pill').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()`));
   });
-  await pill('Добавить второе дерево');
-  await sleep(300);
+  await addTree('Ещё дерево в этом файле', '44-2-add-menu');
   await step('Второе дерево открывается пустым и сразу ждёт тезис', async () => {
     assert.deepStrictEqual(await tabs(), ['За', 'Против*']);
     const s = await state();
@@ -1574,6 +1596,15 @@ const keyboard = async open => {
     assert.deepStrictEqual(await tabs(), ['Правительство', 'Оппозиция*']);
     assert.deepStrictEqual((await state()).nodes, ['Запрет навредит магазинам', 'Покупатели уедут в торговые центры']);
   });
+  await step('Плюс для нового дерева виден и при длинных названиях вкладок', async () => {
+    for (const name of ['Правительство', 'Оппозиция']) {
+      if (!(await tabs()).includes(`${name}*`)) await tab(name);
+      await sleep(300);
+      const g = await ev(`(() => { const p = ltFind('.lt-tab-add').getBoundingClientRect(); const on = ltFind('.lt-tab.is-on').getBoundingClientRect(); const x = p.left + p.width / 2; const hit = document.elementFromPoint(x, p.top + p.height / 2); return { plus: [p.left, p.right], on: [on.left, on.right], timer: ltFind('.lt-timer').getBoundingClientRect().left, hit: !!hit && !!hit.closest('.lt-tab-add') }; })()`);
+      assert.ok(g.hit && g.plus[1] <= g.timer && g.on[0] >= 0 && g.on[1] <= g.plus[0] + 1, `${name}: ${JSON.stringify(g)}`);
+      await shot(`tabs-5-${name === 'Оппозиция' ? 'second' : 'first'}`);
+    }
+  });
   await step('План речи собирается по открытой вкладке', async () => {
     const c = await paneMenu('План речи');
     await tap(c.x, c.y);
@@ -1619,8 +1650,10 @@ const keyboard = async open => {
   await ev(PAGE_HELPERS);
   await type('Форма нужна');
   await key('Enter');
+  await chip(QUICK[0]);
   await type('Меньше травли');
   await key('Enter');
+  await chip(QUICK[1]);
   await type('Дети лучше учатся');
   await tapBackground();
   const HANDLES = ['above', 'before', 'beside', 'below', 'fold'];
@@ -1657,7 +1690,7 @@ const keyboard = async open => {
     assert.ok(s.focused);
     const g = await ev(`(() => { const y = e => e.getBoundingClientRect(); return { top: y(ltBlock('Форма нужна')).bottom, edTop: y(ltView().editor).top, edBottom: y(ltView().editor).bottom, next: y(ltBlock('Меньше травли')).top, labels: [...ltRoot().querySelectorAll('.lt-label')].map(l => l.textContent) }; })()`);
     assert.ok(g.top < g.edTop && g.edBottom < g.next, JSON.stringify(g));
-    assert.deepStrictEqual(g.labels, [QUICK[0], QUICK[0], QUICK[1]]);
+    assert.deepStrictEqual(g.labels, [QUICK[0], QUICK[1]], 'новая стрелка без вопроса');
     assert.strictEqual(await ev(`getComputedStyle(ltFind('.lt-strip-beside')).display`), 'none');
     await shot('43-2-insert');
   });
@@ -1674,7 +1707,9 @@ const keyboard = async open => {
     assert.strictEqual(s.edit, null);
     assert.strictEqual(s.sel, 'Не видно, кто беднее');
     assert.deepStrictEqual((await blockData('Не видно, кто беднее')).parents, ['Форма нужна']);
+    assert.strictEqual((await blockData('Не видно, кто беднее')).q, QUICK[0]);
     assert.deepStrictEqual((await blockData('Меньше травли')).parents, ['Не видно, кто беднее']);
+    assert.strictEqual((await blockData('Меньше травли')).q, '');
     assert.deepStrictEqual((await blockData('Дети лучше учатся')).parents, ['Меньше травли']);
     await shot('43-3-inserted');
   });
@@ -1685,8 +1720,8 @@ const keyboard = async open => {
   });
   await handle('before');
   await type('Дешевле родителям');
-  await step('Плюс слева: блок с тем же вопросом встаёт слева', async () => {
-    assert.strictEqual((await state()).edit.q, QUICK[0]);
+  await step('Плюс слева: блок встаёт слева, стрелка простая', async () => {
+    assert.strictEqual((await state()).edit.q, '');
     await tapBackground();
     assert.deepStrictEqual(await childrenText('Форма нужна'), ['Дешевле родителям', 'Меньше травли']);
     assert.ok((await blockPoint('Дешевле родителям')).x < await ev(`ltCenter(ltBlock('Меньше травли')).x`));
@@ -1699,7 +1734,7 @@ const keyboard = async open => {
   await step('Плюс сверху у тезиса ставит новый верхний блок', async () => {
     assert.deepStrictEqual((await blockData('Школа должна быть равной')).parents, []);
     const was = await blockData('Форма нужна');
-    assert.deepStrictEqual([was.parents, was.q], [['Школа должна быть равной'], QUICK[0]]);
+    assert.deepStrictEqual([was.parents, was.q], [['Школа должна быть равной'], '']);
   });
   await fitAll();
   await shot('43-4-tree');
@@ -1710,6 +1745,162 @@ const keyboard = async open => {
     assert.ok(g.above.t >= g.view.t, JSON.stringify(g));
   });
   await tapBackground();
+
+  // ---------- 4.4: простая стрелка, новое дерево под рукой, таймер ----------
+  await tapBlock('Форма нужна');
+  await step('Простая стрелка над выбранным блоком нажимается и открывает вопросы', async () => {
+    await sleep(300);
+    const c = await ev(`(() => { const id = ltBlock('Форма нужна').dataset.id; const b = [...ltRoot().querySelectorAll('.lt-bare')].find(e => e.dataset.ids === id).getBoundingClientRect(); const h = ltFind('.lt-handle[data-action="above"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: (b.top + h.top) / 2, free: h.top - b.top }; })()`);
+    assert.ok(c.free >= 24, `над плюсом есть место для пальца: ${c.free}`);
+    await tap(c.x, c.y);
+    assert.strictEqual((await panel()).mode, 'question');
+    await qbtn(QUICK[2]);
+    assert.strictEqual((await blockData('Форма нужна')).q, QUICK[2]);
+    assert.ok(await ev(`!!ltFind('.lt-label', ${JSON.stringify(QUICK[2])})`));
+  });
+  await tapBackground();
+
+  const clockText = () => ev(`ltFind('.lt-timer-time').textContent`);
+  const timerLook = () => ev(`(() => { const t = ltFind('.lt-timer'); return { look: t.dataset.look, late: t.classList.contains('is-late'), more: getComputedStyle(ltFind('.lt-timer-more')).display !== 'none' }; })()`);
+  await step('Верхний ряд: дерево слева, таймер справа, оба на экране', async () => {
+    const g = await ev(`(() => { const b = s => { const r = ltFind(s).getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; }; return { tabs: b('.lt-tabs'), timer: b('.lt-timer'), w: innerWidth }; })()`);
+    assert.ok(g.tabs.l >= 0 && g.tabs.r <= g.timer.l && g.timer.r <= g.w && g.timer.b - g.timer.t >= 40, JSON.stringify(g));
+    assert.strictEqual(await clockText(), '7:30');
+  });
+  await tapIn('.lt-timer-go', undefined, 'время');
+  await step('Таймер идёт, случайно сбросить его нечем', async () => {
+    await sleep(2200);
+    assert.match(await clockText(), /^7:2[678]$/);
+    assert.deepStrictEqual(await timerLook(), { look: 'run', late: false, more: false });
+    await shot('44-3-timer-run');
+  });
+  const timerTree = await ev(`ltView().file.path`);
+  await addTree('Новый файл с деревом');
+  await sleep(900);
+  await ev(PAGE_HELPERS);
+  await step('Новый файл открывается пустым деревом, таймер идёт дальше', async () => {
+    assert.notStrictEqual(await ev(`ltView().file.path`), timerTree);
+    const s = await state();
+    assert.deepStrictEqual(s.nodes, []);
+    assert.ok(s.edit && s.focused, JSON.stringify(s));
+    assert.match(await clockText(), /^7:[12]\d$/);
+    assert.strictEqual((await timerLook()).look, 'run');
+  });
+  await tapIn('.lt-timer-go', undefined, 'время');
+  await step('Второе нажатие останавливает таймер, ввод не закрывается', async () => {
+    const was = await clockText();
+    await sleep(1300);
+    assert.strictEqual(await clockText(), was);
+    assert.deepStrictEqual(await timerLook(), { look: 'pause', late: false, more: true });
+    const s = await state();
+    assert.ok(s.edit && s.focused, 'клавиатура осталась');
+  });
+  await tapIn('.lt-timer-more', undefined, 'сначала');
+  await step('Кнопка «сначала» возвращает полное время', async () => {
+    assert.strictEqual(await clockText(), '7:30');
+    assert.strictEqual((await timerLook()).look, 'fresh');
+  });
+  await tapIn('.lt-timer-more', undefined, 'минуты');
+  await pickMenu('6:30', '44-4-timer-menu');
+  await step('Минуты выбираются из списка и запоминаются', async () => {
+    assert.strictEqual(await clockText(), '6:30');
+    await sleep(900);
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(pluginDir, 'data.json'), 'utf8')).timer, 390);
+  });
+  await tapIn('.lt-timer-more', undefined, 'минуты');
+  await pickMenu('Своё время…');
+  await step('Своё время пишется как 2,5', async () => {
+    await sleep(500);
+    const c = await ev(`ltCenter(document.querySelector('.modal input'))`);
+    await tap(c.x, c.y);
+    await type('2,5');
+    await shot('44-5-timer-custom');
+    await key('Enter');
+    await sleep(500);
+    assert.strictEqual(await ev(`!!document.querySelector('.modal input')`), false, 'окно закрылось');
+    assert.strictEqual(await clockText(), '2:30');
+  });
+  await step('После нуля таймер краснеет и показывает, на сколько дольше', async () => {
+    await ev(`(() => { const p = app.plugins.plugins['logic-tree']; p.setTimer(1); p.toggleTimer(); })()`);
+    await sleep(2400);
+    assert.match(await clockText(), /^\+0:0[12]$/);
+    assert.deepStrictEqual(await timerLook(), { look: 'run', late: true, more: false });
+    await shot('44-6-timer-over');
+    await ev(`(() => { const p = app.plugins.plugins['logic-tree']; p.toggleTimer(); p.setTimer(450); })()`);
+    assert.strictEqual(await clockText(), '7:30');
+  });
+  await step('Новое дерево первым пунктом в меню с тремя точками', async () => {
+    const was = await ev(`ltView().file.path`);
+    const c = await paneMenu('Новое дерево');
+    await shot('44-7-pane-menu');
+    await tap(c.x, c.y);
+    await sleep(1100);
+    await ev(PAGE_HELPERS);
+    assert.notStrictEqual(await ev(`ltView().file.path`), was);
+    assert.deepStrictEqual((await state()).nodes, []);
+  });
+  await step('Меню папки создаёт дерево прямо в ней', async () => {
+    await ev(`app.vault.createFolder('Клуб').then(() => true)`);
+    const titles = await ev(`(() => {
+      const items = [];
+      const menu = new Proxy({}, { get: (m, name) => name === 'addItem' ? fn => {
+        const item = {};
+        const face = new Proxy(item, { get: (x, k) => v => { x[k] = v; return face; } });
+        fn(face);
+        items.push(item);
+        return menu;
+      } : () => menu });
+      app.workspace.trigger('file-menu', menu, app.vault.getAbstractFileByPath('Клуб'), 'file-explorer-context-menu');
+      const mine = items.filter(i => i.setTitle === 'Новое дерево');
+      if (mine.length) mine[0].onClick();
+      return mine.length;
+    })()`);
+    assert.strictEqual(titles, 1);
+    await sleep(1100);
+    await ev(PAGE_HELPERS);
+    assert.strictEqual(await ev(`ltView().file.path`), 'Клуб/Дерево 1.tree');
+  });
+  await step('Тренировка открывается из меню с тремя точками', async () => {
+    const c = await paneMenu('Тренировка речи', true);
+    await tap(c.x, c.y);
+    await sleep(900);
+    assert.strictEqual(await ev(`app.workspace.activeLeaf.view.getViewType()`), 'logic-tree-trainer');
+  });
+
+  // ---------- Новый интерфейс Obsidian 1.16 ----------
+  // Сам он есть только на Android, поэтому здесь проверяется, что плагин зовёт нужные методы и считает отступы.
+  await newTree();
+  await ev(PAGE_HELPERS);
+  await type('Форма нужна');
+  // Первое нажатие мимо сохраняет текст, второе снимает выбор.
+  await tapBackground();
+  await tapBackground();
+  await ev(`(() => {
+    window.ltNav = [];
+    window.ltRealNav = app.mobileNavbar;
+    app.mobileNavbar = { hide: () => ltNav.push('hide'), show: () => ltNav.push('show') };
+    document.body.classList.add('has-native-chrome');
+  })()`);
+  await step('Obsidian 1.16: панель снизу прячется, пока блок выбран, и возвращается', async () => {
+    await tapBlock('Форма нужна');
+    assert.strictEqual(await ev(`ltNav[ltNav.length - 1]`), 'hide');
+    await ev(`ltNav.length = 0; window.dispatchEvent(new Event('keyboardWillHide'))`);
+    assert.deepStrictEqual([...new Set(await ev(`ltNav`))], ['hide'], 'после клавиатуры панель не возвращается поверх кнопок');
+    await tapBackground();
+    assert.strictEqual(await ev(`ltNav[ltNav.length - 1]`), 'show');
+  });
+  await ev(`(() => { app.mobileNavbar = ltRealNav; document.body.classList.remove('has-native-chrome'); })()`);
+  await step('Obsidian 1.16: высота клавиатуры не прибавляется к отступам второй раз', async () => {
+    const pads = () => ev(`(() => { const s = q => getComputedStyle(ltFind(q)); return [s('.lt-qpanel').paddingBottom, s('.lt-strip').paddingBottom]; })()`);
+    await ev(`(() => { const s = document.body.style; s.setProperty('--safe-area-inset-bottom', '24px'); s.setProperty('--keyboard-height', '0px'); })()`);
+    assert.deepStrictEqual(await pads(), ['34px', '30px']);
+    await ev(`(() => { const s = document.body.style; s.setProperty('--safe-area-inset-bottom', '336px'); s.setProperty('--keyboard-height', '336px'); })()`);
+    assert.deepStrictEqual(await pads(), ['10px', '6px']);
+    await ev(`(() => { const s = document.body.style; s.removeProperty('--safe-area-inset-bottom'); s.setProperty('--keyboard-height', '0px'); })()`);
+  });
+  await step('У команд есть значки для кнопок на панели Obsidian', async () => {
+    assert.deepStrictEqual(await ev(`Object.values(app.commands.commands).filter(c => c.id.startsWith('logic-tree:') && !c.icon).map(c => c.id)`), []);
+  });
 
   // ---------- 4.3.1: копирование и вставка долгим нажатием ----------
   await newTree();

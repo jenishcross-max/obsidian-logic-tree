@@ -10,6 +10,10 @@
   --lt-blue-edge: #1f5f9f;
   --lt-green: #1f9d63;
   --lt-ink: #1d1a0f;
+  /* Полоска жестов внизу экрана. Obsidian 1.16 прибавляет к ней высоту клавиатуры, хотя окно уже стало ниже */
+  --lt-safe-bottom: max(0px, calc(var(--safe-area-inset-bottom, 0px) - var(--keyboard-height, 0px)));
+  /* Место под панель Obsidian. С клавиатурой панели нет, а её высота уже прибавлена к отступу, поэтому вычитается дважды */
+  --lt-nav-space: max(0px, calc(var(--navbar-height, 0px) + var(--navbar-bottom-offset, 0px) - 2 * var(--keyboard-height, 0px)));
   position: relative;
   height: 100%;
   overflow: hidden;
@@ -239,6 +243,14 @@
   cursor: pointer;
 }
 
+/* Стрелка без вопроса: видна только она сама, а нажимается полоса вокруг неё */
+.lt-bare {
+  position: absolute;
+  width: 48px;
+  margin-left: -24px;
+  cursor: pointer;
+}
+
 .lt-label.is-dim {
   opacity: 0.3;
 }
@@ -373,13 +385,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 6px 8px;
+  padding: 6px 8px calc(6px + var(--lt-safe-bottom));
   background: var(--background-primary);
   border-top: 1px solid var(--background-modifier-border);
-}
-
-.lt-dock {
-  padding-bottom: calc(6px + var(--safe-area-inset-bottom, 0px));
 }
 
 body.lt-nav-hidden .mobile-navbar {
@@ -524,7 +532,7 @@ body.lt-nav-hidden .mobile-navbar {
 .lt-pill {
   position: absolute;
   right: 10px;
-  bottom: calc(var(--navbar-height, 0px) + var(--navbar-bottom-offset, 0px) + 10px);
+  bottom: calc(var(--lt-nav-space) + 10px);
   z-index: 5;
   display: flex;
   align-items: center;
@@ -558,23 +566,83 @@ body.lt-nav-hidden .mobile-navbar {
 
 /* Сообщения */
 
-/* Вкладки: несколько деревьев в одном файле */
+/* Верхний ряд: слева деревья файла, справа таймер. Между ними схема остаётся нажимаемой */
 
-.lt-tabs {
+.lt-top {
   position: absolute;
   top: 8px;
-  left: 50%;
+  right: 8px;
+  left: 8px;
   z-index: 5;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.lt-tabs,
+.lt-timer {
+  display: flex;
   gap: 2px;
-  max-width: calc(100% - 16px);
   padding: 4px;
-  overflow-x: auto;
   border-radius: 22px;
   background: var(--background-primary);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
-  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.lt-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-padding-right: 44px;
   scrollbar-width: none;
+}
+
+.lt-timer {
+  flex: none;
+}
+
+.lt-root .lt-timer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-normal);
+}
+
+.lt-root button.lt-timer-go {
+  gap: 5px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.lt-root button.lt-timer-more {
+  width: 36px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.lt-timer-icon {
+  display: inline-flex;
+  --icon-size: 16px;
+}
+
+.lt-root .lt-timer[data-look="run"] button.lt-timer-go {
+  background: var(--lt-yellow);
+  color: var(--lt-ink);
+}
+
+/* Время вышло: заметно и краем глаза, и без цвета, по плюсу перед временем */
+.lt-root .lt-timer.is-late button.lt-timer-go {
+  background: #c62828;
+  color: #fff;
 }
 
 .lt-root button.lt-tab {
@@ -600,9 +668,22 @@ body.lt-nav-hidden .mobile-navbar {
   display: inline-flex;
 }
 
+/* Плюс всегда на виду: длинные названия вкладок уезжают под него */
 .lt-root button.lt-tab-add {
+  position: sticky;
+  right: 0;
   width: 36px;
   padding: 0;
+  background: var(--background-primary);
+}
+
+.lt-root button.lt-tab-add.is-only {
+  width: auto;
+  padding: 0 12px 0 8px;
+}
+
+.lt-tab-plus {
+  display: inline-flex;
 }
 
 .lt-root input.lt-tab-name {
@@ -613,14 +694,9 @@ body.lt-nav-hidden .mobile-navbar {
   font-size: 16px;
 }
 
-.lt-has-tabs .lt-hint,
-.lt-has-tabs .lt-tip {
-  top: 60px;
-}
-
 .lt-hint {
   position: absolute;
-  top: 8px;
+  top: 60px;
   left: 50%;
   z-index: 5;
   width: max-content;
@@ -637,7 +713,7 @@ body.lt-nav-hidden .mobile-navbar {
 
 .lt-tip {
   position: absolute;
-  top: 8px;
+  top: 60px;
   right: 10px;
   left: 10px;
   z-index: 5;
@@ -765,7 +841,7 @@ body.lt-nav-hidden .mobile-navbar {
   flex-direction: column;
   box-sizing: border-box;
   max-height: 72%;
-  padding: 8px 10px calc(10px + var(--safe-area-inset-bottom, 0px));
+  padding: 8px 10px calc(10px + var(--lt-safe-bottom));
   border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.12);
@@ -963,6 +1039,23 @@ body:not(.is-mobile) .lt-pill {
   .lt-node:hover {
     filter: brightness(0.97);
   }
+
+  .lt-bare:hover::after {
+    content: "?";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1116,7 +1209,7 @@ body:not(.is-mobile) .lt-pill {
 .lt-tr-scroll {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 12px 12px calc(24px + var(--safe-area-inset-bottom, 0px));
+  padding: 12px 12px calc(24px + var(--lt-safe-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -1241,7 +1334,7 @@ body:not(.is-mobile) .lt-pill {
   display: flex;
   flex: none;
   gap: 8px;
-  padding: 8px 12px calc(8px + var(--safe-area-inset-bottom, 0px));
+  padding: 8px 12px calc(8px + var(--lt-safe-bottom));
   border-top: 1px solid var(--background-modifier-border);
   background: var(--background-primary);
 }
@@ -1468,11 +1561,11 @@ body:not(.is-mobile) .lt-pill {
 
 /* На телефоне снизу плавает панель Obsidian: кнопки и конец списка не должны уходить под неё */
 body.is-mobile .lt-tr-foot {
-  padding-bottom: calc(8px + var(--navbar-height, 0px) + var(--navbar-bottom-offset, 0px));
+  padding-bottom: calc(8px + var(--lt-nav-space));
 }
 
 body.is-mobile .lt-tr-scroll {
-  padding-bottom: calc(24px + var(--navbar-height, 0px) + var(--navbar-bottom-offset, 0px));
+  padding-bottom: calc(24px + var(--lt-nav-space));
 }
 
 /* Призрак блока при переносе виден только во время перетаскивания */
